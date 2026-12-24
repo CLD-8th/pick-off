@@ -1,0 +1,24 @@
+# servicemonitor.yaml
+
+# Prometheus가 앱 메트릭을 수집할 대상 정의 (Prometheus Operator가 수집 설정으로 변환)
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: pickoff-app
+  labels:
+    app.kubernetes.io/name: pickoff-app
+spec:
+  # 같은 네임스페이스(pickoff)에서 이 라벨을 가진 Service를 수집 대상으로 선택
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: pickoff-app
+  endpoints:
+    # Actuator는 운영 포트(8081)로 분리되어 있음 - Service의 management 포트 이름과 일치
+    - port: management
+      path: /actuator/prometheus
+      interval: 15s
+      authorization:
+        type: Bearer
+        credentials:
+          name: pickoff-app-secrets
+          key: INTERNAL_PROBE_TOKEN

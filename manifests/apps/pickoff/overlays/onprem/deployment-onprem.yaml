@@ -1,0 +1,40 @@
+# deployment-onprem.yaml
+
+# 온프레미스 전용 Deployment 변경 (JSON Patch)
+# Pod 수는 base의 replicas: 2 유지 (HPA 미사용, 워커 노드 2대에 1개씩)
+
+# preStop 대기와 앱의 단계별 정상 종료를 위한 시간을 확보한다.
+- op: replace
+  path: /spec/template/spec/terminationGracePeriodSeconds
+  value: 60
+
+# 앱이 현재 실행 환경을 구분하는 값
+- op: add
+  path: /spec/template/spec/containers/0/env/-
+  value:
+    name: APP_SITE
+    value: onprem
+
+# 비공개 ECR 이미지 다운로드 인증 (externalsecret-ecr.yaml이 12시간 만료 토큰을 주기적으로 갱신)
+- op: add
+  path: /spec/template/spec/imagePullSecrets
+  value:
+    - name: pickoff-ecr
+
+# Pod 분산 배치 - 워커 노드 2대에 1개씩 (필수)
+# - 노드에 AZ 라벨이 없으므로 노드 단위로만 분산
+# - nodeTaintsPolicy: Honor - Pod가 들어갈 수 없는 노드(컨트롤 플레인 · cordon된 노드)를 계산에서 제외
+#   기본값(Ignore)이면 Pod 0개인 컨트롤 플레인이 계산에 포함되어 롤링 업데이트의 세 번째 Pod가 Pending
+# - matchLabelKeys: 롤링 업데이트 중 이전 버전 Pod를 제외하고 같은 버전 Pod끼리만 분산 계산
+- op: add
+  path: /spec/template/spec/topologySpreadConstraints
+  value:
+    - maxSkew: 1
+      topologyKey: kubernetes.io/hostname
+      whenUnsatisfiable: DoNotSchedule
+      nodeTaintsPolicy: Honor
+      labelSelector:
+        matchLabels:
+          app.kubernetes.io/name: pickoff-app
+      matchLabelKeys:
+        - pod-template-hash

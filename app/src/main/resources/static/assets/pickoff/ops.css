@@ -1,0 +1,51 @@
+.ops-main { width: min(calc(100% - 2 * var(--gutter)), 960px); margin: 36px auto 64px; }
+.ops-main h1 { font-size: clamp(30px, 4vw, 44px); margin-bottom: 10px; }
+.ops-home { margin-left: auto; padding: 8px; color: var(--accent); font-weight: 700; }
+#access { color: var(--muted); }
+.ops-nav { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--line); margin: 18px 0; }
+.ops-nav a { padding: 12px 14px; color: var(--muted); font-weight: 700; border-bottom: 3px solid transparent; }
+.ops-nav a[aria-current], .ops-nav a:hover { color: var(--accent); border-color: var(--accent); }
+.ops-panel { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: clamp(16px, 3vw, 30px); margin: 14px 0; }
+.ops-panel h2 { font-size: 23px; margin-bottom: 16px; }
+.ops-panel .section-heading h2 { margin: 0; }
+.ops-panel h3 { margin: 24px 0 12px; }
+.ops-form { display: grid; gap: 15px; }
+.ops-form > .button { justify-self: start; }
+#retry-reserve-schedule { justify-self: start; }
+#reserve-fixture-status { overflow-wrap: anywhere; }
+.lookup, .confirm-actions { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+.fields { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+.fields.three { grid-template-columns: repeat(3, minmax(0,1fr)); }
+.ops-main label { display: grid; gap: 5px; color: var(--muted); font-weight: 650; font-size: 14px; }
+.ops-main input, .ops-main select, .ops-main textarea { width: 100%; min-width: 0; min-height: 44px; padding: 8px 10px; border: 1px solid #97aa9b; border-radius: 7px; background: white; color: var(--ink); font: inherit; }
+.ops-main textarea { resize: vertical; }
+.ops-main textarea:focus-visible, .ops-main summary:focus-visible { outline: 2px solid #327792; outline-offset: 3px; }
+.ops-main :is(button, .button), .confirm-actions button { min-height: 44px; }
+.ops-main .button, .confirm-actions .button { color: white; background: var(--accent); border: 1px solid var(--accent); }
+.ops-main .button:hover, .confirm-actions .button:hover { background: #173920; }
+.entity { min-width: 0; margin: 0; border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
+.entity legend { font-weight: 700; }.entity label + label { margin-top: 6px; }
+.facts { display: grid; grid-template-columns: max-content minmax(0,1fr); gap: 5px 18px; }
+.facts dt { color: var(--muted); }.facts dd { margin: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.hold-list { list-style: none; padding: 0; margin-top: 0; }
+.hold-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.hold-summary { display: grid; min-width: 0; gap: 3px; overflow-wrap: anywhere; }
+.ops-main pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; }
+.ops-main details { margin: 12px 0; }.ops-main summary { cursor: pointer; }
+#feedback:not(:empty) { padding: 12px; background: var(--selected); border-radius: 6px; }
+#feedback[data-error="true"] { color: #8c351e; background: #fff1e8; }
+#confirm-message { margin: 16px 0; }.confirm-actions { justify-content: end; }
+@media (max-width: 680px) {
+  .ops-main { width: calc(100% - 30px); margin-top: 24px; }
+  .fields, .fields.three { grid-template-columns: minmax(0,1fr); }
+  .ops-nav a { padding: 10px 8px; }.lookup label { flex: 1 1 10rem; }
+}
+
+.reservation-period { margin-block: 12px; }
+.reservation-list { margin: 0; padding: 0; list-style: none; }
+.reservation-list li { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.reservation-list header { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 12px; flex-wrap: wrap; }
+.reservation-list strong { overflow-wrap: anywhere; }
+.reservation-list small { color: var(--muted); }
+.reservation-window { font-size: 12px; font-weight: 700; color: var(--accent); }
+.reservation-list p { margin-top: 5px; font-size: 14px; font-variant-numeric: tabular-nums; }

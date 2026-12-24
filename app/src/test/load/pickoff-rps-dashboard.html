@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pickoff 부하 제어</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font: 16px/1.55 system-ui, -apple-system, sans-serif;
+      color: #14251f;
+      background: #f1f5f3;
+      --line: #d5dfda;
+      --muted: #4d655c;
+      --accent: #126550;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { margin: auto; max-width: 1120px; padding: 40px 28px 48px; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+    h1, h2, p, dl, dd { margin: 0; }
+    h1 { font-size: clamp(1.65rem, 4vw, 2rem); letter-spacing: -.035em; }
+    h2 { font-size: 1.1rem; letter-spacing: -.02em; }
+    section { margin-bottom: 16px; }
+    .summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .panel, .summary > div, details { background: #fff; border: 1px solid var(--line); border-radius: 12px; }
+    .summary > div, .panel { padding: 18px 22px; }
+    .summary dt, .hint, small { color: var(--muted); font-size: .875rem; }
+    .summary dd { font-size: 1.8rem; font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: -.025em; }
+    .status { padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: #fff; font-size: .875rem; }
+    .status[data-ready="true"] { color: #0f5946; background: #e5f4eb; border-color: #9bc9b8; }
+    .rate-form { display: flex; align-items: end; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+    label { display: block; font-size: .875rem; font-weight: 600; margin-bottom: 4px; }
+    input, button { font: inherit; }
+    input { width: 100%; min-height: 40px; border: 1px solid #9eafa7; border-radius: 7px; padding: 7px 10px; background: #fff; color: inherit; }
+    input[type="number"] { font-variant-numeric: tabular-nums; }
+    .rate-field { width: min(100%, 190px); }
+    button { min-height: 40px; border-radius: 7px; padding: 7px 14px; border: 1px solid var(--accent); background: var(--accent); color: #fff; font-weight: 600; cursor: pointer; }
+    button.secondary { background: #fff; color: var(--accent); }
+    button:disabled { cursor: wait; opacity: .65; }
+    :focus-visible { outline: 3px solid #138573; outline-offset: 3px; }
+    .panel-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .table-wrap { overflow-x: auto; margin: 8px 0 12px; }
+    table { border-collapse: collapse; min-width: 580px; width: 100%; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #e5ebe8; }
+    th { font-size: .875rem; font-weight: 600; color: var(--muted); }
+    tbody th { color: #14251f; }
+    td input { width: 100px; }
+    td:not(:nth-child(2)) { font-variant-numeric: tabular-nums; }
+    code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .85em; }
+    tbody small { display: block; font-weight: 400; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .hint { margin-top: 8px; }
+    .feedback { margin-top: 8px; font-size: .9rem; }
+    .rate-form .feedback { flex-basis: 100%; margin: 0; }
+    .feedback:empty, .hint:empty { display: none; }
+    .feedback[data-error="true"] { color: #931d24; }
+    details { padding: 12px 18px; }
+    summary { cursor: pointer; font-weight: 600; }
+    pre { margin: 8px 0 0; padding: 12px; border-radius: 6px; background: #f1f5f3; overflow-x: auto; }
+    @media (max-width: 620px) {
+      main { padding: 22px 14px 32px; }
+      .summary { grid-template-columns: 1fr; gap: 8px; }
+      .summary > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+      .summary dd { font-size: 1.35rem; }
+      .summary > div, .panel { padding: 13px 15px; }
+    }
+  </style>
+  <script type="module" src="/dashboard.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Pickoff 부하 제어</h1>
+      <p id="connection" class="status" role="status">k6 연결 대기</p>
+    </header>
+
+    <section aria-label="요청률">
+      <dl class="summary">
+        <div><dt>설정 목표</dt><dd id="desired-rate">—</dd></div>
+        <div><dt>k6 적용 목표</dt><dd id="applied-rate">—</dd></div>
+        <div><dt>최근 전송 시도율</dt><dd id="observed-rate">—</dd></div>
+      </dl>
+    </section>
+
+    <section class="panel" aria-labelledby="rate-heading">
+      <div class="panel-heading">
+        <h2 id="rate-heading">목표 RPS</h2>
+        <small id="rate-range"></small>
+      </div>
+      <form id="rate-form" class="rate-form">
+        <div class="rate-field">
+          <label for="target-rps">초당 요청 수</label>
+          <input id="target-rps" type="number" min="0" max="1000000" step="1" required>
+        </div>
+        <button type="submit">RPS 적용</button>
+        <button id="pause" class="secondary" type="button">0 RPS로 정지</button>
+        <p class="feedback" role="status"></p>
+      </form>
+    </section>
+
+    <section class="panel" aria-labelledby="weights-heading">
+      <div class="panel-heading">
+        <h2 id="weights-heading">API 가중치</h2>
+        <small id="weights-source"></small>
+      </div>
+      <form id="weights-form">
+        <div class="table-wrap" tabindex="0" role="region" aria-label="API별 가중치와 요청 비율 표">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">API</th>
+                <th scope="col">설정 가중치</th>
+                <th scope="col">k6 적용 비율</th>
+                <th scope="col">최근 요청 비율</th>
+              </tr>
+            </thead>
+            <tbody id="api-rows"></tbody>
+          </table>
+        </div>
+        <div class="actions">
+          <button type="submit">가중치 적용</button>
+          <button id="reset-weights" class="secondary" type="button">JSON 값 사용</button>
+        </div>
+        <p class="feedback" role="status"></p>
+      </form>
+      <p id="fixture-status" class="hint"></p>
+    </section>
+
+    <details>
+      <summary>k6 실행 옵션</summary>
+      <pre><code id="run-options"></code></pre>
+    </details>
+  </main>
+</body>
+</html>

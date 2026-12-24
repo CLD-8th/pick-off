@@ -1,0 +1,41 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: pickoff-migrate
+  annotations:
+    argocd.argoproj.io/hook: Sync
+    argocd.argoproj.io/sync-wave: "1"
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      automountServiceAccountToken: false
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+      containers:
+        - name: migrate
+          # kustomization.yaml이 웹 Deployment의 최종 이미지 주소를 전달한다.
+          image: pickoff
+          env:
+            - name: APP_MODE
+              value: migrate
+            - name: DB_JDBC_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: pickoff-app-aws-data
+                  key: DB_JDBC_URL
+          envFrom:
+            - secretRef:
+                name: pickoff-app-db
+            - configMapRef:
+                name: pickoff-app-version
+          resources:
+            requests:
+              cpu: 250m
+              memory: 256Mi
+            limits:
+              memory: 768Mi

@@ -1,0 +1,41 @@
+# alb-controller-values.yaml
+
+# AWS Load Balancer Controller - EKS 값
+# 이 프로젝트는 ALB · 대상 그룹을 Terraform으로 만들고, Controller는 TargetGroupBinding으로 Pod IP 등록 · 보안 그룹 규칙만 관리
+clusterName: team02-prod-eks
+region: ap-northeast-2
+# 노드의 인스턴스 메타데이터(IMDS)로 VPC를 찾지 못하는 경우를 대비해 명시 - Terraform network 루트 출력값
+vpcId: <vpc_id>
+
+serviceAccount:
+  create: true
+  # Terraform의 Pod Identity 연결(kube-system / aws-load-balancer-controller)과 이름이 같아야 함
+  name: aws-load-balancer-controller
+
+# Webhook을 제공하므로 Controller가 1개뿐이면 그 Pod가 내려간 동안 Webhook 호출이 실패할 수 있음 - 노드 · AZ 분산을 위해 2개
+replicaCount: 2
+
+# AZ별로 1개씩 (필수) - 인프라 시작 시 먼저 뜬 노드에 2개가 함께 몰리는 문제 방지
+topologySpreadConstraints:
+  - maxSkew: 1
+    topologyKey: topology.kubernetes.io/zone
+    whenUnsatisfiable: DoNotSchedule
+    labelSelector:
+      matchLabels:
+        app.kubernetes.io/name: aws-load-balancer-controller
+    matchLabelKeys:
+      - pod-template-hash
+
+# 사용하지 않는 기능 - 관련 AWS API 호출과 권한이 필요 없도록 끔
+enableWaf: false
+enableWafv2: false
+enableShield: false
+
+# Controller가 생성하는 모든 AWS 리소스에 붙일 태그
+# (현재 구성은 새 AWS 리소스를 만들지 않지만, 이후 Ingress 등이 추가될 때를 대비)
+defaultTags:
+  Team: "32"
+  Project: pickoff
+  Environment: prod
+  Owner: cms20
+  ManagedBy: kubernetes

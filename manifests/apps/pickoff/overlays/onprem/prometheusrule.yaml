@@ -1,0 +1,66 @@
+# prometheusrule.yaml
+
+# [초안] 실습 규칙을 기준으로 작성. 경보 항목 · 임계치 · 지속 시간은 팀 회의와 부하 테스트 후 확정
+# 쿠버네티스 공통 경보(Pod 재시작 반복 · Ready 실패 · HPA 상한 도달 등)는 kube-prometheus-stack 기본 규칙이 제공하므로 중복 작성하지 않음
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: pickoff-app
+  labels:
+    app.kubernetes.io/name: pickoff-app
+spec:
+  groups:
+    - name: pickoff-app.slo
+      rules:
+
+
+        # 수집 대상이 하나도 없음 (Pod 0개 · 롤링 실패 · ServiceMonitor 누락)
+        # 기본 규칙의 TargetDown은 수집 대상이 존재해야 동작하므로, 대상 자체가 사라진 경우를 별도로 감지
+        - alert: PickoffTargetAbsent
+          expr: up{job="pickoff-app"} == 0 or absent(up{job="pickoff-app"})
+          for: 3m
+          labels:
+            severity: critical
+            team: pickoff
+            namespace: pickoff
+          annotations:
+            summary: "pickoff-app 메트릭 수집 실패 또는 수집 대상 없음"
+            description: "kubectl -n pickoff get pods -l app.kubernetes.io/name=pickoff-app · kubectl -n pickoff get servicemonitor"
+
+        - alert: PickoffAvailableReplicasLow
+          expr: |
+            kube_deployment_status_replicas_available{namespace="pickoff", deployment="pickoff-app"}
+              < kube_deployment_spec_replicas{namespace="pickoff", deployment="pickoff-app"}
+          for: 10m
+          labels:
+            severity: warning
+            team: pickoff
+            namespace: pickoff
+          annotations:
+            summary: "Pick-Off 앱의 사용 가능한 Pod 수 부족"
+            description: "사용 가능한 Pod 수가 목표 개수보다 적은 상태가 10분간 지속되었습니다."
+
+        - alert: PickoffDatabaseSecretNotReady
+          expr: |
+            externalsecret_status_condition{namespace="pickoff", name="pickoff-app-db", condition="Ready", status="False"} == 1
+          for: 5m
+          labels:
+            severity: warning
+            team: pickoff
+            namespace: pickoff
+          annotations:
+            summary: "Pick-Off DB ExternalSecret 동기화 실패"
+            description: "pickoff-app-db의 Ready=False 상태가 5분간 지속되었습니다."
+
+    - name: pickoff-app.recording
+      rules:
+        - record: pickoff_app:latency_p95:rate5m
+          expr: |
+            histogram_quantile(0.95,
+              sum by (le) (rate(http_server_requests_seconds_bucket{job="pickoff-app", uri!~"/actuator.*|/readyz"}[5m])))
+
+        # 기록 규칙 - 대시보드용 5분 오류 비율 (5xx가 없으면 0)
+        - record: pickoff_app:error_ratio:rate5m
+          expr: |
+            (sum(rate(http_server_requests_seconds_count{job="pickoff-app", uri!~"/actuator.*|/readyz", status=~"5.."}[5m])) or vector(0))
+              / sum(rate(http_server_requests_seconds_count{job="pickoff-app", uri!~"/actuator.*|/readyz"}[5m]))

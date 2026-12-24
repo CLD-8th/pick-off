@@ -1,0 +1,8 @@
+type: S3
+prefix: metrics
+config:
+  bucket: <s3_bucket>
+  endpoint: s3.ap-northeast-2.amazonaws.com
+  region: ap-northeast-2
+  insecure: false
+  aws_sdk_auth: true

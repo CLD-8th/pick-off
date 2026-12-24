@@ -1,0 +1,10 @@
+prometheus:
+  prometheusSpec:
+    externalLabels:
+      cluster: pickoff-eks
+    volumes:
+      - name: thanos-objstore
+        projected:
+          sources:
+            - configMap:
+                name: thanos-objstore

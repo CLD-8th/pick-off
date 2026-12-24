@@ -1,0 +1,34 @@
+loki:
+  # Loki 3.7.11의 hedged read 전송기는 사설 CA 설정을 계승하지 않는다.
+  storage_config:
+    hedging:
+      at: 0s
+  storage:
+    bucketNames:
+      chunks: <s3_bucket>
+    object_store:
+      s3:
+        endpoint: 192.168.56.1:8333
+        region: us-east-1
+        insecure: false
+        bucket_lookup_type: path
+        native_aws_auth_enabled: true
+        http:
+          tls_ca_path: /etc/loki/seaweedfs/ca.crt
+
+singleBinary:
+  nodeSelector:
+    kubernetes.io/hostname: k8s-worker2
+  persistence:
+    storageClass: onprem-loki-local
+  extraEnvFrom:
+    - secretRef:
+        name: seaweedfs-loki
+  extraVolumes:
+    - name: seaweedfs-ca
+      configMap:
+        name: seaweedfs-ca
+  extraVolumeMounts:
+    - name: seaweedfs-ca
+      mountPath: /etc/loki/seaweedfs
+      readOnly: true

@@ -1,0 +1,17 @@
+owner   = "<값>"
+team_number  = "<값>"
+state_bucket = "<값>"
+
+# 처음 생성 때 노드 수
+node_desired_size   = "<값>"
+enable_ecr_endpoint = "<값>"
+eks_team_access = {
+  viewer = {
+    principal_arns = ["arn"]
+    namespaces     = ["namespace"]
+  }
+
+  operator = {
+    principal_arns = ["arn"]
+    namespaces     = ["namespace"]
+  }

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f1">
+  <title>Pickoff · 순위</title>
+  <link rel="stylesheet" href="/assets/pickoff/home.css">
+  <link rel="stylesheet" href="/assets/pickoff/account-pages.css">
+  <script type="module" src="/assets/pickoff/leaderboard.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">본문 바로가기</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span>Pickoff</a>
+      <nav class="navigation" aria-label="주 메뉴">
+        <a href="/#schedule">경기</a>
+        <a href="/my-predictions">내 예측</a>
+        <a href="/leaderboard" aria-current="page">순위</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap page account-page" id="main">
+    <h1>순위</h1>
+    <section class="panel page-panel" aria-labelledby="ranking-title">
+      <div class="ranking-heading">
+        <h2 id="ranking-title">상위 100명</h2>
+        <p class="quiet" id="ranking-as-of" hidden></p>
+      </div>
+      <table class="ranking-table" id="ranking-table" aria-labelledby="ranking-title" hidden>
+        <thead><tr><th scope="col">순위</th><th scope="col">닉네임</th><th scope="col">보유 포인트</th></tr></thead>
+        <tbody id="ranking-rows"></tbody>
+      </table>
+      <p class="page-feedback" id="ranking-feedback" role="status">순위를 불러오는 중입니다.</p>
+      <button class="text-button" id="retry-ranking" type="button" hidden>다시 시도</button>
+    </section>
+  </main>
+  <footer class="wrap deployment-footer" aria-label="배포 정보" translate="no">
+    <dl><div><dt>APP_SITE</dt><dd><!--app-site--></dd></div>
+      <div><dt>APP_VERSION</dt><dd><!--app-version--></dd></div></dl>
+  </footer>
+</body>
+</html>

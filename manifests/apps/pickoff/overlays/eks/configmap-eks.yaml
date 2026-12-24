@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: pickoff-app-aws-data
+data:
+  # hybrid 출력: scheduler_schedule_group_name, scheduler_role_arn, switch_lambda_arn, switch_state_table_name
+  AWS_REGION: ap-northeast-2
+  BIG_MATCH_SCHEDULER_ENABLED: "true"
+  BIG_MATCH_SCHEDULER_GROUP: team02-prod-switch
+  BIG_MATCH_SCHEDULER_ROLE_ARN: arn:aws:iam::<aws_account>:role/team02-prod-scheduler-switch
+  BIG_MATCH_LAMBDA_ARN: arn:aws:lambda:ap-northeast-2:<aws_account>:function:team02-prod-switch
+  BIG_MATCH_ROUTING_TABLE: team02-prod-switch-state

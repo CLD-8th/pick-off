@@ -1,0 +1,9 @@
+## terraform.tfvars.example
+# terraform.tfvars 예시 파일
+
+owner      = "<student_id>"
+vpc_cidr   = "<vpc_cidr>"
+enable_nat = <bool>
+onprem_cidrs = {
+  <대역 이름> = "<대역>"
+}

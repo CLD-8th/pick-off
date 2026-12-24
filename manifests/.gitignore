@@ -1,0 +1,19 @@
+# ---- 비밀 값 (실습 레포에서 유지)
+# 실제 비밀 값은 Secrets Manager에 두고 ESO로 가져오므로 저장소에 올라올 일이 없어야 함
+*.secret.yaml
+*.pem
+.env
+
+# ---- 클러스터 접속 정보
+kubeconfig
+*.kubeconfig
+
+# ---- Helm 로컬 렌더링 산출물 (helm pull / helm template 확인용)
+*.tgz
+
+# ---- OS · 에디터
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

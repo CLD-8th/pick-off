@@ -1,0 +1,41 @@
+# alertmanagerconfig.yaml
+
+# pickoff 팀이 작성한 경보 규칙(team=pickoff)만 Slack으로 전달
+# 쿠버네티스 기본 경보는 Slack으로 보내지 않음 (경보 양 조절 · 팀이 설계한 경보만 관리)
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: AlertmanagerConfig
+metadata:
+  name: pickoff-app
+  annotations:
+    argocd.argoproj.io/sync-wave: "3"
+  labels:
+    app.kubernetes.io/name: pickoff-app
+spec:
+  route:
+    receiver: slack-pickoff
+    # 같은 경보 이름끼리 묶어 한 메시지로 전송
+    groupBy: ["alertname"]
+    # 그룹 첫 알림 전 대기 - 같은 그룹 경보를 모아서 보냄
+    groupWait: 30s
+    # 이미 알린 그룹에 새 경보가 추가되거나 해제됐을 때 다음 알림까지 최소 간격
+    groupInterval: 2m
+    # 변화 없이 계속 울리는 경보를 다시 알리는 간격
+    repeatInterval: 1h
+    matchers:
+      - name: team
+        value: pickoff
+  receivers:
+    - name: slack-pickoff
+      slackConfigs:
+        # Webhook URL은 같은 네임스페이스의 Secret에서 읽음 (externalsecret-slack.yaml)
+        - apiURL:
+            name: pickoff-slack-webhook
+            key: url
+          # 경보가 해제됐을 때도 알림
+          sendResolved: true
+          # 온프레미스 · EKS 경보가 같은 채널로 오므로 제목에 환경 이름을 표시
+          title: '[EKS][{{ .Status | toUpper }}] {{ .CommonLabels.alertname }} ({{ .CommonLabels.severity }})'
+          text: |-
+            {{ range .Alerts }}{{ .Annotations.summary }}
+            {{ .Annotations.description }}
+            {{ end }}

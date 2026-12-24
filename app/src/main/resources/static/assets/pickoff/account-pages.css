@@ -1,0 +1,42 @@
+.account-page { max-width: 880px; }
+.account-page h1 { font-size: clamp(29px, 5vw, 42px); margin: 4px 0 19px; }
+.account-page h2 { font-size: clamp(20px, 3.3vw, 25px); }
+.account-page summary:focus-visible { outline: 2px solid #327792; outline-offset: 3px; }
+.account-content { display: grid; gap: 15px; }
+.page-panel { padding: clamp(15px, 3vw, 25px); }
+.page-feedback { color: var(--muted); margin-top: 10px; }
+.page-feedback:empty { margin: 0; }
+
+.point-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 15px 0; }
+.point-summary > div { min-width: 0; padding: 12px; border-radius: 8px; background: var(--background); }
+.point-summary dt { color: var(--muted); font-size: 13px; }
+.point-summary dd { margin: 3px 0 0; font-size: clamp(20px, 4.6vw, 28px); font-weight: 760; overflow-wrap: anywhere; }
+.point-grant { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.point-grant .button { flex: none; }
+.point-grant .button[aria-disabled="true"] { background: var(--selected); color: var(--muted); cursor: default; }
+#member-gate > a, #retry-member, #retry-wallet, #more-predictions, #retry-ranking { margin-top: 10px; }
+
+.prediction-history { margin-top: 8px; }
+.prediction-history summary {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto 10px; align-items: center; gap: 12px;
+  cursor: pointer; list-style: none; padding: 12px 0; min-height: 52px;
+}
+.prediction-history summary::-webkit-details-marker { display: none; }
+.prediction-history summary:hover .prediction-name { color: var(--accent); text-decoration: underline; }
+.prediction-history summary .chevron { transform: rotate(45deg); }
+.prediction-history details[open] > summary .chevron { transform: rotate(-135deg); }
+.prediction-name, .prediction-history b { overflow-wrap: anywhere; }
+.prediction-pick { display: block; margin-top: 4px; color: var(--muted); }
+.prediction-stage { max-width: 16ch; text-align: right; font-size: 13px; }
+.receipt-content { margin: 0 0 14px; }
+
+.ranking-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 16px; flex-wrap: wrap; }
+#ranking-as-of time { display: inline; }
+.ranking-table { width: 100%; table-layout: fixed; border-collapse: collapse; margin-top: 12px; }
+.ranking-table th, .ranking-table td { text-align: start; padding: 11px 7px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.ranking-table th { color: var(--muted); font-size: 13px; }
+.ranking-table th:first-child { width: 15%; }
+.ranking-table th:last-child { width: 32%; }
+.ranking-table :is(th, td):last-child { text-align: end; }
+.ranking-table td:last-child { font-weight: 710; font-variant-numeric: tabular-nums; }
+.ranking-table tr:last-child td { border-bottom: 0; }

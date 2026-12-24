@@ -1,0 +1,1593 @@
+{
+  "uid": "pickoff-api",
+  "title": "Pickoff 지표",
+  "schemaVersion": 39,
+  "templating": {
+    "list": [
+      {
+        "name": "DS_PROMETHEUS",
+        "type": "datasource",
+        "query": "prometheus",
+        "hide": 2
+      },
+      {
+        "name": "method",
+        "label": "메서드",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${DS_PROMETHEUS}"
+        },
+        "definition": "label_values(http_server_requests_seconds_count{job=\"pickoff-app\", uri=~\"/api/v1/.*\"}, method)",
+        "query": {
+          "qryType": 1,
+          "query": "label_values(http_server_requests_seconds_count{job=\"pickoff-app\", uri=~\"/api/v1/.*\"}, method)",
+          "refId": "PrometheusVariableQueryEditor-VariableQuery"
+        },
+        "refresh": 2,
+        "sort": 1,
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".+",
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        }
+      },
+      {
+        "name": "uri",
+        "label": "API 경로",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${DS_PROMETHEUS}"
+        },
+        "definition": "label_values(http_server_requests_seconds_count{job=\"pickoff-app\", uri=~\"/api/v1/.*\", method=~\"$method\"}, uri)",
+        "query": {
+          "qryType": 1,
+          "query": "label_values(http_server_requests_seconds_count{job=\"pickoff-app\", uri=~\"/api/v1/.*\", method=~\"$method\"}, uri)",
+          "refId": "PrometheusVariableQueryEditor-VariableQuery"
+        },
+        "refresh": 2,
+        "sort": 1,
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".+",
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 14,
+      "title": "앱 지표 수집 상태",
+      "type": "stat",
+      "description": "조회 종료 시점의 앱 수집 상태입니다. 대상 하나라도 up이 0이면 수집 실패, up 표본이 하나도 없으면 대상 없음으로 표시합니다.",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 3
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "min(up{job=\"pickoff-app\"}) or (2 * absent(sum(up{job=\"pickoff-app\"})))",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "noValue": "표본 없음",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "index": 0,
+                  "text": "수집 실패",
+                  "color": "red"
+                },
+                "1": {
+                  "index": 1,
+                  "text": "정상",
+                  "color": "green"
+                },
+                "2": {
+                  "index": 2,
+                  "text": "대상 없음",
+                  "color": "orange"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "horizontal",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "text": {
+          "valueSize": 34
+        }
+      }
+    },
+    {
+      "id": 15,
+      "title": "API 요청 합계",
+      "type": "stat",
+      "description": "선택한 기간과 API 필터에 해당하는 HTTP 요청 수입니다. 카운터의 증가량을 추정해 반올림합니다.",
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 3
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum (increase(http_server_requests_seconds_count{job=\"pickoff-app\", uri=~\"/api/v1/.*\", method=~\"$method\", uri=~\"$uri\"}[$__range]))",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "표본 없음",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "horizontal",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "text": {
+          "valueSize": 34
+        }
+      }
+    },
+    {
+      "id": 16,
+      "title": "5xx 응답 합계",
+      "type": "stat",
+      "description": "선택한 기간에 서버 오류로 응답한 요청 수입니다. 표본이 있는 경로의 5xx 증가량을 반올림합니다.",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 3
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(sum (increase(http_server_requests_seconds_count{job=\"pickoff-app\", uri=~\"/api/v1/.*\", method=~\"$method\", uri=~\"$uri\", status=~\"5..\"}[$__range])) or 0 * sum (increase(http_server_requests_seconds_count{job=\"pickoff-app\", uri=~\"/api/v1/.*\", method=~\"$method\", uri=~\"$uri\"}[$__range])))",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "표본 없음",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "text"
+              },
+              {
+                "value": 1,
+                "color": "orange"
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "horizontal",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "text": {
+          "valueSize": 34
+        }
+      }
+    },
+    {
+      "id": 17,
+      "title": "DB 연결 대기",
+      "type": "stat",
+      "description": "조회 종료 시점에 HikariCP에서 DB 연결을 기다리는 스레드 수입니다. 앱 Pod와 풀 전체를 합산합니다.",
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 3
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(hikaricp_connections_pending{job=\"pickoff-app\"})",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "decimals": 0,
+          "noValue": "표본 없음",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "text"
+              },
+              {
+                "value": 1,
+                "color": "orange"
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "horizontal",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "text": {
+          "valueSize": 34
+        }
+      }
+    },
+    {
+      "id": 23,
+      "title": "앱 전체 5xx 비율 · 최근 5분",
+      "type": "stat",
+      "description": "조회 종료 시점 직전 5분간 앱 HTTP 요청 중 5xx 응답이 차지한 비율입니다. 기록 규칙은 /actuator 계열과 /readyz를 제외하며, 메서드·API 경로 필터와 무관합니다. 계산할 표본이 없으면 ‘표본 없음’을 표시합니다.",
+      "gridPos": {
+        "x": 0,
+        "y": 3,
+        "w": 12,
+        "h": 3
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "pickoff_app:error_ratio:rate5m >= 0",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "decimals": 2,
+          "noValue": "표본 없음",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "horizontal",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "text": {
+          "valueSize": 34
+        }
+      }
+    },
+    {
+      "id": 24,
+      "title": "앱 전체 p95 응답 시간 · 최근 5분",
+      "type": "stat",
+      "description": "조회 종료 시점 직전 5분간 앱 HTTP 요청의 95%가 이 시간 이내에 응답했습니다. 기록 규칙은 /actuator 계열과 /readyz를 제외하며, 메서드·API 경로 필터와 무관합니다. 계산할 표본이 없으면 ‘표본 없음’을 표시합니다.",
+      "gridPos": {
+        "x": 12,
+        "y": 3,
+        "w": 12,
+        "h": 3
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "1000 * (pickoff_app:latency_p95:rate5m >= 0)",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "decimals": 1,
+          "noValue": "표본 없음",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "horizontal",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "text": {
+          "valueSize": 34
+        }
+      }
+    },
+    {
+      "id": 18,
+      "title": "API별 요청·오류·응답 시간",
+      "description": "선택한 기간에 관측된 API를 요청 수가 많은 순서로 표시합니다. 요청 수와 5xx 수는 카운터 증가량의 반올림 값입니다. 요청이 없거나 표본이 부족하면 비율과 p95는 —로 표시됩니다. p95는 요청의 95%가 이 시간 이내에 처리되었다는 뜻입니다.",
+      "type": "table",
+      "gridPos": {
+        "x": 0,
+        "y": 6,
+        "w": 24,
+        "h": 11
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (method, uri) (increase(http_server_requests_seconds_count{job=\"pickoff-app\", uri=~\"/api/v1/.*\", method=~\"$method\", uri=~\"$uri\"}[$__range]))",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "B",
+          "expr": "(sum by (method, uri) (increase(http_server_requests_seconds_count{job=\"pickoff-app\", uri=~\"/api/v1/.*\", method=~\"$method\", uri=~\"$uri\", status=~\"5..\"}[$__range])) or 0 * sum by (method, uri) (increase(http_server_requests_seconds_count{job=\"pickoff-app\", uri=~\"/api/v1/.*\", method=~\"$method\", uri=~\"$uri\"}[$__range])))",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "C",
+          "expr": "100 * (sum by (method, uri) (increase(http_server_requests_seconds_count{job=\"pickoff-app\", uri=~\"/api/v1/.*\", method=~\"$method\", uri=~\"$uri\", status=~\"5..\"}[$__range])) or 0 * sum by (method, uri) (increase(http_server_requests_seconds_count{job=\"pickoff-app\", uri=~\"/api/v1/.*\", method=~\"$method\", uri=~\"$uri\"}[$__range]))) / (sum by (method, uri) (increase(http_server_requests_seconds_count{job=\"pickoff-app\", uri=~\"/api/v1/.*\", method=~\"$method\", uri=~\"$uri\"}[$__range])) > 0)",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "D",
+          "expr": "1000 * (histogram_quantile(0.95, sum by (method, uri, le) (increase(http_server_requests_seconds_bucket{job=\"pickoff-app\", uri=~\"/api/v1/.*\", method=~\"$method\", uri=~\"$uri\"}[$__range]))) >= 0)",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "indexByName": {
+              "Time": 0,
+              "method": 1,
+              "uri": 2,
+              "Value #A": 3,
+              "Value #B": 4,
+              "Value #C": 5,
+              "Value #D": 6
+            },
+            "renameByName": {
+              "method": "메서드",
+              "uri": "API 경로",
+              "Value #A": "요청 수",
+              "Value #B": "5xx 수",
+              "Value #C": "5xx 비율",
+              "Value #D": "p95 응답 시간"
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "관측된 API 없음",
+          "custom": {
+            "align": "auto",
+            "minWidth": 70
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "메서드"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 78
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "API 경로"
+            },
+            "properties": [
+              {
+                "id": "custom.minWidth",
+                "value": 260
+              },
+              {
+                "id": "custom.wrapText",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "요청 수"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "locale"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "custom.width",
+                "value": 86
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "5xx 수"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "locale"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "value": null,
+                      "color": "text"
+                    },
+                    {
+                      "value": 1,
+                      "color": "orange"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.width",
+                "value": 80
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "5xx 비율"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              },
+              {
+                "id": "noValue",
+                "value": "—"
+              },
+              {
+                "id": "custom.width",
+                "value": 96
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "p95 응답 시간"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "noValue",
+                "value": "—"
+              },
+              {
+                "id": "custom.width",
+                "value": 124
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "enablePagination": true,
+        "sortBy": [
+          {
+            "displayName": "요청 수",
+            "desc": true
+          }
+        ]
+      }
+    },
+    {
+      "id": 19,
+      "title": "API 시간대별 추이",
+      "type": "row",
+      "collapsed": true,
+      "gridPos": {
+        "x": 0,
+        "y": 17,
+        "w": 24,
+        "h": 1
+      },
+      "panels": [
+        {
+          "id": 1,
+          "title": "API별 요청률",
+          "type": "timeseries",
+          "gridPos": {
+            "x": 0,
+            "y": 18,
+            "w": 24,
+            "h": 7
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by (method, uri) (rate(http_server_requests_seconds_count{job=\"pickoff-app\", uri=~\"/api/v1/.*\", method=~\"$method\", uri=~\"$uri\"}[5m]))",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "legendFormat": "{{method}} {{uri}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "reqps",
+              "min": 0,
+              "color": {
+                "mode": "palette-classic-by-name"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "fillOpacity": 5,
+                "showPoints": "auto",
+                "pointSize": 4,
+                "spanNulls": false,
+                "lineInterpolation": "linear"
+              }
+            },
+            "overrides": []
+          },
+          "description": "메서드 및 경로별 초당 요청 수입니다. 각 점은 직전 5분의 평균입니다.",
+          "options": {
+            "legend": {
+              "showLegend": true,
+              "displayMode": "list",
+              "placement": "right",
+              "width": 240
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "transformations": [
+            {
+              "id": "renameByRegex",
+              "options": {
+                "regex": "^([A-Z]+) /api/v1/(.*)$",
+                "renamePattern": "$1 /$2"
+              }
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "title": "API별 5xx 비율",
+          "type": "timeseries",
+          "gridPos": {
+            "x": 0,
+            "y": 25,
+            "w": 24,
+            "h": 7
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "100 * (\n  sum by (method, uri) (rate(http_server_requests_seconds_count{job=\"pickoff-app\", uri=~\"/api/v1/.*\", method=~\"$method\", uri=~\"$uri\", status=~\"5..\"}[5m]))\n  or 0 * sum by (method, uri) (rate(http_server_requests_seconds_count{job=\"pickoff-app\", uri=~\"/api/v1/.*\", method=~\"$method\", uri=~\"$uri\"}[5m]))\n) / (sum by (method, uri) (rate(http_server_requests_seconds_count{job=\"pickoff-app\", uri=~\"/api/v1/.*\", method=~\"$method\", uri=~\"$uri\"}[5m])) > 0)",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "legendFormat": "{{method}} {{uri}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percent",
+              "min": 0,
+              "color": {
+                "mode": "palette-classic-by-name"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "fillOpacity": 5,
+                "showPoints": "auto",
+                "pointSize": 4,
+                "spanNulls": false,
+                "lineInterpolation": "linear"
+              }
+            },
+            "overrides": []
+          },
+          "description": "직전 5분간 요청이 있었던 경로의 서버 오류 비율입니다.",
+          "options": {
+            "legend": {
+              "showLegend": true,
+              "displayMode": "list",
+              "placement": "right",
+              "width": 240
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "transformations": [
+            {
+              "id": "renameByRegex",
+              "options": {
+                "regex": "^([A-Z]+) /api/v1/(.*)$",
+                "renamePattern": "$1 /$2"
+              }
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "title": "API별 p95 응답 시간",
+          "type": "timeseries",
+          "gridPos": {
+            "x": 0,
+            "y": 32,
+            "w": 24,
+            "h": 7
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "1000 * (histogram_quantile(0.95,\n  sum by (method, uri, le) (rate(http_server_requests_seconds_bucket{job=\"pickoff-app\", uri=~\"/api/v1/.*\", method=~\"$method\", uri=~\"$uri\"}[5m]))\n) >= 0)",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "legendFormat": "{{method}} {{uri}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "ms",
+              "min": 0,
+              "color": {
+                "mode": "palette-classic-by-name"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "fillOpacity": 5,
+                "showPoints": "auto",
+                "pointSize": 4,
+                "spanNulls": false,
+                "lineInterpolation": "linear"
+              }
+            },
+            "overrides": []
+          },
+          "description": "직전 5분에 처리된 요청의 95번째 백분위 응답 시간입니다.",
+          "options": {
+            "legend": {
+              "showLegend": true,
+              "displayMode": "list",
+              "placement": "right",
+              "width": 240
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "transformations": [
+            {
+              "id": "renameByRegex",
+              "options": {
+                "regex": "^([A-Z]+) /api/v1/(.*)$",
+                "renamePattern": "$1 /$2"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "title": "DB 연결 풀 · HikariCP",
+      "type": "row",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 18,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 4,
+      "title": "사용 중인 DB 연결 수",
+      "type": "timeseries",
+      "description": "사용 중인 DB 연결 수를 앱 Pod 전체에서 풀별로 합산합니다.",
+      "gridPos": {
+        "x": 0,
+        "y": 19,
+        "w": 12,
+        "h": 6
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (pool) (hikaricp_connections_active{job=\"pickoff-app\"})",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "legendFormat": "{{pool}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "decimals": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 5,
+            "showPoints": "auto",
+            "pointSize": 4,
+            "spanNulls": false,
+            "lineInterpolation": "stepAfter",
+            "axisSoftMax": 5
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "HikariPool-1"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "title": "연결 대기 스레드 수",
+      "type": "timeseries",
+      "description": "DB 연결을 기다리는 스레드 수를 앱 Pod 전체에서 풀별로 합산합니다.",
+      "gridPos": {
+        "x": 12,
+        "y": 19,
+        "w": 12,
+        "h": 6
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (pool) (hikaricp_connections_pending{job=\"pickoff-app\"})",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "legendFormat": "{{pool}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "decimals": 0,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 5,
+            "showPoints": "auto",
+            "pointSize": 4,
+            "spanNulls": false,
+            "lineInterpolation": "stepAfter",
+            "axisSoftMax": 3
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "HikariPool-1"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 11,
+      "title": "Pickoff 앱 Pod",
+      "type": "row",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 25,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 12,
+      "title": "Pod CPU 사용량",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 26,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "1000 * sum by (pod) (node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m{namespace=\"pickoff\",pod=~\"pickoff-app-.+\",container!=\"\"})",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "legendFormat": "{{pod}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: mCPU",
+          "min": 0,
+          "decimals": 1,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 5,
+            "showPoints": "auto",
+            "pointSize": 4,
+            "spanNulls": false,
+            "lineInterpolation": "linear"
+          }
+        },
+        "overrides": []
+      },
+      "description": "최근 5분간 앱 Pod별 평균 CPU 사용량입니다. 1,000 mCPU가 CPU 1코어입니다.",
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "transformations": [
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "^pickoff-app-(.+)$",
+            "renamePattern": "$1"
+          }
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "title": "Pod 메모리 사용량",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 26,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (pod) (max by (pod, container) (container_memory_working_set_bytes{job=\"kubelet\",metrics_path=\"/metrics/cadvisor\",namespace=\"pickoff\",pod=~\"pickoff-app-.+\",container!=\"\",image!=\"\"}))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "legendFormat": "{{pod}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "min": 0,
+          "decimals": 1,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 5,
+            "showPoints": "auto",
+            "pointSize": 4,
+            "spanNulls": false,
+            "lineInterpolation": "linear"
+          }
+        },
+        "overrides": []
+      },
+      "description": "앱 Pod별 워킹 세트 메모리입니다. Pod 안의 컨테이너 값을 합산합니다.",
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "transformations": [
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "^pickoff-app-(.+)$",
+            "renamePattern": "$1"
+          }
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "앱 Pod 수집 이력",
+      "type": "state-timeline",
+      "description": "전체와 Pod별 수집 결과입니다. 대상 하나라도 up이 0이거나 전체 up 표본이 사라진 상태가 3분 지속되면 PickoffTargetAbsent 경보가 발생합니다. 빈 구간은 해당 Pod의 표본이 없는 시간입니다.",
+      "gridPos": {
+        "x": 0,
+        "y": 33,
+        "w": 24,
+        "h": 7
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "min(up{job=\"pickoff-app\"}) or (2 * absent(sum(up{job=\"pickoff-app\"})))",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "legendFormat": "전체"
+        },
+        {
+          "refId": "B",
+          "expr": "min by (pod) (up{job=\"pickoff-app\"})",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "legendFormat": "{{pod}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "index": 0,
+                  "text": "수집 실패",
+                  "color": "red"
+                },
+                "1": {
+                  "index": 1,
+                  "text": "정상",
+                  "color": "green"
+                },
+                "2": {
+                  "index": 2,
+                  "text": "대상 없음",
+                  "color": "orange"
+                }
+              }
+            }
+          ],
+          "custom": {
+            "fillOpacity": 62,
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "mergeValues": true,
+        "showValue": "auto",
+        "tooltip": {
+          "mode": "single"
+        },
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "rowHeight": 0.75,
+        "pageSize": 8
+      },
+      "transformations": [
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "^pickoff-app-(.+)$",
+            "renamePattern": "$1"
+          }
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "노드 자원",
+      "type": "row",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 40,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 8,
+      "title": "노드 CPU 사용률",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 41,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{job=\"node-exporter\",mode=\"idle\"}[5m]))))\n* on (instance) group_left (node) (\n  max by (instance, node) (label_replace(last_over_time(node_uname_info{job=\"node-exporter\"}[5m]), \"node\", \"$1\", \"nodename\", \"([^.]+)([.].*)?\"))\n  or on (instance) label_replace(group by (instance) (up{job=\"node-exporter\"}), \"node\", \"$1\", \"instance\", \"(.+):[0-9]+\")\n)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "legendFormat": "{{node}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "decimals": 1,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 5,
+            "showPoints": "auto",
+            "pointSize": 4,
+            "spanNulls": false,
+            "lineInterpolation": "linear"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 9,
+      "title": "노드 메모리 여유",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 41,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(max by (instance) (node_memory_MemAvailable_bytes{job=\"node-exporter\"}))\n* on (instance) group_left (node) (\n  max by (instance, node) (label_replace(last_over_time(node_uname_info{job=\"node-exporter\"}[5m]), \"node\", \"$1\", \"nodename\", \"([^.]+)([.].*)?\"))\n  or on (instance) label_replace(group by (instance) (up{job=\"node-exporter\"}), \"node\", \"$1\", \"instance\", \"(.+):[0-9]+\")\n)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "legendFormat": "{{node}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "min": 0,
+          "decimals": 1,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 5,
+            "showPoints": "auto",
+            "pointSize": 4,
+            "spanNulls": false,
+            "lineInterpolation": "linear"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 10,
+      "title": "마운트별 디스크 여유",
+      "description": "조회 종료 시점에 각 노드의 파일시스템에서 사용할 수 있는 공간입니다. 루트와 별도 마운트를 함께 표시합니다.",
+      "type": "table",
+      "gridPos": {
+        "x": 0,
+        "y": 48,
+        "w": 24,
+        "h": 12
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(max by (instance, mountpoint) (node_filesystem_avail_bytes{job=\"node-exporter\",fstype!~\"tmpfs|devtmpfs|overlay|ramfs\",mountpoint!=\"\"}))\n* on (instance) group_left (node) (\n  max by (instance, node) (label_replace(last_over_time(node_uname_info{job=\"node-exporter\"}[5m]), \"node\", \"$1\", \"nodename\", \"([^.]+)([.].*)?\"))\n  or on (instance) label_replace(group by (instance) (up{job=\"node-exporter\"}), \"node\", \"$1\", \"instance\", \"(.+):[0-9]+\")\n)",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "instance": true
+            },
+            "indexByName": {
+              "node": 0,
+              "mountpoint": 1,
+              "Value": 2
+            },
+            "renameByName": {
+              "node": "노드",
+              "mountpoint": "마운트 경로",
+              "Value": "남은 공간"
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "—",
+          "custom": {
+            "align": "auto",
+            "minWidth": 70
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "남은 공간"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "custom.width",
+                "value": 155
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "enablePagination": false,
+        "sortBy": [
+          {
+            "displayName": "노드",
+            "desc": false
+          },
+          {
+            "displayName": "마운트 경로",
+            "desc": false
+          }
+        ]
+      }
+    },
+    {
+      "id": 22,
+      "title": "디스크 여유 추이",
+      "type": "row",
+      "collapsed": true,
+      "gridPos": {
+        "x": 0,
+        "y": 60,
+        "w": 24,
+        "h": 1
+      },
+      "panels": [
+        {
+          "id": 21,
+          "title": "노드·마운트별 디스크 여유",
+          "type": "timeseries",
+          "gridPos": {
+            "x": 0,
+            "y": 61,
+            "w": 24,
+            "h": 8
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "(max by (instance, mountpoint) (node_filesystem_avail_bytes{job=\"node-exporter\",fstype!~\"tmpfs|devtmpfs|overlay|ramfs\",mountpoint!=\"\"}))\n* on (instance) group_left (node) (\n  max by (instance, node) (label_replace(last_over_time(node_uname_info{job=\"node-exporter\"}[5m]), \"node\", \"$1\", \"nodename\", \"([^.]+)([.].*)?\"))\n  or on (instance) label_replace(group by (instance) (up{job=\"node-exporter\"}), \"node\", \"$1\", \"instance\", \"(.+):[0-9]+\")\n)",
+              "legendFormat": "{{node}} · {{mountpoint}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "bytes",
+              "min": 0,
+              "decimals": 1,
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "fillOpacity": 5,
+                "showPoints": "auto",
+                "pointSize": 4,
+                "spanNulls": false,
+                "lineInterpolation": "linear"
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "showLegend": true,
+              "displayMode": "list",
+              "placement": "right",
+              "width": 205
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "description": "선택 기간의 디스크 여유 변화를 노드와 마운트 경로별로 표시합니다."
+        }
+      ]
+    }
+  ],
+  "description": "Pickoff 앱의 API 요청과 DB 연결, 앱 Pod와 노드 자원, Prometheus 수집 상태를 확인합니다. 메서드와 API 경로 필터는 API 요청·5xx 응답 합계와 API별 표·그래프에 적용됩니다.",
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "timezone": "browser",
+  "graphTooltip": 1
+}

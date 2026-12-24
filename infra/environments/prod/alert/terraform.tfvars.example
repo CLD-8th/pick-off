@@ -1,0 +1,7 @@
+owner = "<student_id>"
+
+emergency_emails = {
+  member1 = "member1@example.invalid"
+  member2 = "member2@example.invalid"
+  member3 = "member3@example.invalid"
+}

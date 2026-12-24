@@ -1,0 +1,23 @@
+# 온프레미스 루트 Application (App of Apps)
+# clusters/onprem/apps/의 하위 Application을 Sync Wave 순서로 동기화
+
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: root
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: git@github.com:<github_org>/project3-team02-pickoff-manifests.git
+    targetRevision: main
+    path: clusters/onprem/apps
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

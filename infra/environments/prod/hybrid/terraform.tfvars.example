@@ -1,0 +1,18 @@
+# terraform.tfvars로 복사하고 담당자의 학생 ID를 넣는다.
+owner = "<student_id>"
+
+# 예시 주소를 온프레미스 NAT의 실제 공인 IPv4 /32로 바꾼다.
+wireguard_source_cidrs = {
+  onprem_nat = "203.0.113.10/32"
+}
+
+# ALB용 ACM 인증서로 검증한 실제 서비스 호스트 이름으로 바꾼다.
+service_hostname = "pickoff.example.invalid"
+
+# 실제 WireGuard 대역과 각 워커의 터널 주소(/32)를 지정한다.
+tunnel_cidr = "10.20.30.0/24"
+
+worker_tunnel_cidrs = {
+  worker_1 = "10.20.30.11/32"
+  worker_2 = "10.20.30.12/32"
+}

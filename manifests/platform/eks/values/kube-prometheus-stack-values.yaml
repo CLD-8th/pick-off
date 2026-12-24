@@ -1,0 +1,85 @@
+# kube-prometheus-stack-values.yaml
+
+# kube-prometheus-stack - EKS 값 (노드 t3.medium × 3 기준)
+# EKS는 컨트롤 플레인 구성 요소(etcd · scheduler · controller-manager)를 노출하지 않으므로 수집 · 기본 규칙을 끔
+kubeEtcd:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeControllerManager:
+  enabled: false
+kubeProxy:
+  enabled: false
+defaultRules:
+  rules:
+    etcd: false
+    kubeSchedulerAlerting: false
+    kubeSchedulerRecording: false
+    kubeControllerManager: false
+    kubeProxy: false
+
+prometheusOperator:
+  admissionWebhooks:
+    # 인증서 생성 Job이 필요한 웹훅을 끔 - Argo CD 동기화 시 Job · caBundle 차이가 생기지 않도록
+    # (대신 PrometheusRule 문법 오류를 적용 시점에 막지 못하므로, 규칙 수정 후 Prometheus 화면에서 로드 여부 확인)
+    enabled: false
+  tls:
+    enabled: false
+  resources:
+    requests:
+      cpu: 50m
+      memory: 96Mi
+
+prometheus:
+  prometheusSpec:
+    scrapeInterval: 15s
+    # 부하 테스트 · 기술적 과제 적용 전후 비교를 다시 볼 수 있도록 7일 보관
+    retention: 7d
+    # 디스크가 가득 차지 않도록 PVC(10Gi)보다 작게 용량 상한 지정 - 둘 중 먼저 도달한 기준으로 오래된 데이터 삭제
+    retentionSize: 8GB
+    # release 라벨이 없는 ServiceMonitor · PodMonitor · PrometheusRule도 모두 선택 (앱 overlay의 파일을 Helm과 무관하게 둠)
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    resources:
+      requests:
+        cpu: 100m
+        memory: 512Mi
+      limits:
+        memory: 1Gi
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          # platform/eks/resources/storageclass-gp3.yaml
+          storageClassName: gp3
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 10Gi
+
+alertmanager:
+  alertmanagerSpec:
+    resources:
+      requests:
+        cpu: 20m
+        memory: 64Mi
+
+grafana:
+  # Service는 기본값(ClusterIP) 유지 - 관리용 EC2에서 kubectl port-forward로 접속
+  defaultDashboardsTimezone: Asia/Seoul
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+
+kube-state-metrics:
+  resources:
+    requests:
+      cpu: 20m
+      memory: 64Mi
+
+prometheus-node-exporter:
+  resources:
+    requests:
+      cpu: 20m
+      memory: 32Mi

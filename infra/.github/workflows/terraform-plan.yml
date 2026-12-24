@@ -1,0 +1,208 @@
+name: terraform-plan
+
+# main 으로 가는 PR 중 network 루트 · 그 루트가 부르는 모듈이 바뀐 것만
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "environments/prod/**"
+      - "modules/**"
+        #- ".github/workflows/terraform-plan.yml"
+
+# OIDC 토큰 발급 · 코드 읽기 · PR 댓글 쓰기 — 그 밖의 권한 0
+permissions:
+  id-token: write
+  contents: read
+  pull-requests: write
+
+# 같은 PR 에 push 가 겹치면 앞의 실행을 취소
+concurrency:
+  group: tfplan-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  plan:
+    name: Terraform plan (${{ matrix.root }})
+    runs-on: [self-hosted, linux, team02]
+    timeout-minutes: 15
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - root: foundation
+            path: environments/prod/foundation
+            module_path: "modules/{ecr,acm}/**"
+            owner: ${{ vars.PROD_FOUNDATION_OWNER }}
+          
+          - root: network
+            path: environments/prod/network
+            module_path: "modules/{network,security}/**"
+            owner: ${{ vars.PROD_NETWORK_OWNER }}
+
+          - root: data
+            path: environments/prod/data
+            module_path: "modules/{rds-mysql,elasticache-valkey,s3}/**"
+            owner: ${{ vars.PROD_DATA_OWNER }}
+              
+          - root: eks
+            path: environments/prod/eks
+            module_path: "modules/admin-ec2/**"
+            owner: ${{ vars.PROD_EKS_OWNER }}
+
+          - root: hybrid
+            path: environments/prod/hybrid
+            module_path: "modules/{hub-ec2,alb,lambda}/**"
+            owner: ${{ vars.PROD_HYBRID_OWNER }}
+
+          - root: dns
+            path: environments/prod/dns
+            module_path: "modules/failover-dns/**"
+            owner: ${{ vars.PROD_DNS_OWNER }}
+
+          - root: alert
+            path: environments/prod/alert
+            module_path: "modules/{alert,cloudwatch-dashboard}/**"
+            owner: ${{ vars.PROD_ALERT_OWNER }}
+
+      
+    defaults:
+      run:
+        working-directory: ${{ matrix.path }}
+
+    env:
+      TF_IN_AUTOMATION: "true"
+      TF_INPUT: "false"
+      TF_VAR_owner: ${{ matrix.owner }}
+      TF_VAR_team_number: ${{ vars.TEAM_NUMBER }}
+      TF_VAR_environment: prod
+      TF_VAR_vpc_cidr: ${{ vars.PROD_VPC_CIDR }}
+      TF_VAR_state_bucket: ${{ vars.STATE_BUCKET }}
+      TF_VAR_github_owner_id: ${{ vars.OWNER_ID }}
+      TF_VAR_app_repo_id: ${{ vars.APP_REPO_ID }}  
+      TF_VAR_enable_nat: "true"
+      TF_VAR_onprem_cidrs: ${{ vars.PROD_ONPREM_CIDRS}}
+      TF_VAR_emergency_emails: ${{ matrix.root == 'alert' && vars.PROD_ALERT_EMERGENCY_EMAILS || '{}' }}
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check changed paths
+        uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            target:
+              - "${{ matrix.path }}/**"
+              - ".github/workflows/terraform-plan.yml"
+              - "${{ matrix.module_path }}"
+      - name: Skip if no changes
+        if: steps.filter.outputs.target != 'true'
+        working-directory: .
+        run: echo "No changes detected for ${{ matrix.root }}. Skipping terraform plan."
+
+      - uses: hashicorp/setup-terraform@v4
+        if: steps.filter.outputs.target == 'true'
+        with:
+          terraform_version: "1.17.1"
+          terraform_wrapper: false
+
+      - name: Check Terraform Formatting
+        id: fmt
+        if: steps.filter.outputs.target == 'true'
+        continue-on-error: true
+        working-directory: .
+        run: terraform fmt -check -recursive -diff
+
+      - name: Configure AWS credentials
+        if: steps.filter.outputs.target == 'true'
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_TFPLAN_ROLE_ARN }}
+          role-session-name: tfplan-pr-${{ github.event.pull_request.number }}
+          aws-region: ap-northeast-2
+
+      - name: Terraform init
+        if: steps.filter.outputs.target == 'true'
+        run: terraform init -lockfile=readonly -no-color
+
+      - name: Terraform validate
+        if: steps.filter.outputs.target == 'true'
+        run: terraform validate -no-color
+
+      - name: Terraform plan
+        id: plan
+        if: steps.filter.outputs.target == 'true'
+        shell: bash
+        env:
+          TF_VAR_observability_bucket_date: ${{ matrix.root == 'data' && vars.PROD_OBSERVABILITY_BUCKET_DATE || '' }}
+          TF_VAR_eks_team_access: ${{ matrix.root == 'eks' && vars.PROD_EKS_TEAM_ACCESS || '{}' }}
+          TF_VAR_wireguard_source_cidrs: ${{ matrix.root == 'hybrid' && vars.PROD_HYBRID_WIREGUARD_SOURCE_CIDRS || '' }}
+          TF_VAR_service_hostname: ${{ matrix.root == 'hybrid' && vars.PROD_HYBRID_SERVICE_HOSTNAME || '' }}
+          TF_VAR_tunnel_cidr: ${{ matrix.root == 'hybrid' && vars.PROD_HYBRID_TUNNEL_CIDR || '' }}
+          TF_VAR_worker_tunnel_cidrs: ${{ matrix.root == 'hybrid' && vars.PROD_HYBRID_WORKER_TUNNEL_CIDRS || '' }}
+          TF_PLAN_ROOT: ${{ matrix.root }}
+          PROD_DATA_MYSQL_DB_NAME: ${{ vars.PROD_DATA_MYSQL_DB_NAME }}
+          PROD_DATA_MYSQL_USERNAME: ${{ vars.PROD_DATA_MYSQL_USERNAME }}
+          PROD_DATA_MYSQL_FINAL_SNAPSHOT_IDENTIFIER: ${{ vars.PROD_DATA_MYSQL_FINAL_SNAPSHOT_IDENTIFIER }}
+        run: |
+          set -o pipefail
+          if [[ "$TF_PLAN_ROOT" == "data" ]]; then
+            [[ -z "$PROD_DATA_MYSQL_DB_NAME" ]] || export TF_VAR_mysql_db_name="$PROD_DATA_MYSQL_DB_NAME"
+            [[ -z "$PROD_DATA_MYSQL_USERNAME" ]] || export TF_VAR_mysql_username="$PROD_DATA_MYSQL_USERNAME"
+            [[ -z "$PROD_DATA_MYSQL_FINAL_SNAPSHOT_IDENTIFIER" ]] || export TF_VAR_mysql_final_snapshot_identifier="$PROD_DATA_MYSQL_FINAL_SNAPSHOT_IDENTIFIER"
+          fi
+          terraform plan -lock=false -no-color 2>&1 | tee plan.txt
+      - name: Comment Terraform plan on PR
+        if: >-
+          always() &&
+          (steps.plan.outcome == 'success' || steps.plan.outcome == 'failure')
+        uses: actions/github-script@v9
+
+        env:
+          PLAN_OUTCOME: ${{ steps.plan.outcome }}
+          FMT_OUTCOME: ${{ steps.fmt.outcome }}
+          ROOT_PATH: ${{ matrix.path }}
+
+        with:
+          script: |
+            const fs = require('node:fs');
+            const file = `${process.env.ROOT_PATH}/plan.txt`;
+            const plan = fs.existsSync(file)
+              ? fs.readFileSync(file, 'utf8')
+              : '(plan.txt 없음)';
+
+            const summary = plan
+              .split('\n')
+              .find(line => /^(Plan:|No changes\.|Error:)/.test(line))
+              || '(요약 줄 없음)';
+
+            const body = [
+              `### Terraform plan — ${process.env.ROOT_PATH}`,
+              `fmt \`${process.env.FMT_OUTCOME}\` · plan \`${process.env.PLAN_OUTCOME}\``,
+              '',
+              `**${summary}**`,
+              '',
+              '<details><summary>Plan 로그 (최대 마지막 60,000자)</summary>',
+              '',
+              '```text',
+              plan.slice(-60000),
+              '```',
+              '',
+              '</details>',
+            ].join('\n');
+
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body,
+            });
+
+
+      - name: Fail-on-formatting
+        if: steps.fmt.outcome == 'failure' && steps.filter.outputs.target == 'true'
+        working-directory: .
+        run: |
+          echo "terraform fmt -recursive 로 정렬한 뒤 다시 push"
+          exit 1

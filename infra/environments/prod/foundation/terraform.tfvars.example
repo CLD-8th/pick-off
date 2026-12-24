@@ -1,0 +1,6 @@
+## terraform.tfvars.example
+# terraform.tfvars 예시 파일
+
+owner  = "<student_id>"
+github_owner_id = "<github_owner_id>"
+app_repo_id = "<app_repo_id>"

@@ -1,0 +1,4 @@
+## terraform.tfvars.example
+# terraform.tfvars 예시 파일
+
+owner  = "<student_id>"

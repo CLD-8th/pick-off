@@ -1,0 +1,101 @@
+name: Lambda handler tests
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "modules/lambda/**"
+      - ".github/workflows/lambda-handler-test.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: lambda-handler-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  test:
+    runs-on: [self-hosted, linux, team02]
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Run Lambda transition tests
+        run: |
+          python3.12 modules/lambda/scripts/run_handler_ci.py \
+            --report "$RUNNER_TEMP/lambda-report.json" --summary "$GITHUB_STEP_SUMMARY"
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lambda-handler-results
+          path: ${{ runner.temp }}/lambda-report.json
+          retention-days: 7
+          if-no-files-found: warn
+
+  comment:
+    needs: test
+    if: >-
+      always() && github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      needs.test.result != 'cancelled'
+    runs-on: [self-hosted, linux, team02]
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: lambda-handler-results
+          path: ${{ runner.temp }}/lambda-results
+      - name: Update PR test report
+        uses: actions/github-script@v9
+        env:
+          TEST_OUTCOME: ${{ needs.test.result }}
+        with:
+          script: |
+            const fs = require('node:fs');
+            const path = require('node:path');
+            const marker = '<!-- lambda-handler-tests -->';
+            const rows = [marker, '### Lambda 가중치 전환 시험', '',
+              '실행 상태 **' + process.env.TEST_OUTCOME + '** · [상세 결과](' +
+                process.env.GITHUB_SERVER_URL + '/' + process.env.GITHUB_REPOSITORY +
+                '/actions/runs/' + process.env.GITHUB_RUN_ID + ')', '',
+              '| 분류 | 통과 | 실패 | 건너뜀 |', '| --- | ---: | ---: | ---: |'];
+            const labels = {
+              WeightDecisionMatrix: '현재 가중치와 경보 조합',
+              ReservationTransitions: '예약 개정·최소 5분·시간 경계·중첩',
+              AlarmTransitions: 'Down·Slow·복귀 상태 전이',
+              FailureAndIngress: '입력·저장소·ALB 오류',
+              WeightNotifications: 'ALB 변경과 알림 등록',
+              SlackNotifications: 'Slack 메시지 전송과 오류',
+            };
+            let report;
+            try {
+              const file = path.join(process.env.RUNNER_TEMP, 'lambda-results', 'lambda-report.json');
+              if (fs.statSync(file).size <= 2_000_000) report = JSON.parse(fs.readFileSync(file, 'utf8'));
+            } catch {
+              report = undefined;
+            }
+            let count = 0;
+            for (const [key, label] of Object.entries(labels)) {
+              const values = ['passed', 'failed', 'skipped'].map(status => report?.groups?.[key]?.[status]);
+              if (!values.every(n => Number.isSafeInteger(n) && n >= 0)) continue;
+              rows.push('| ' + label + ' | ' + values.join(' | ') + ' |');
+              count++;
+            }
+            if (!count) rows.push('| 결과 파일을 읽을 수 없습니다. 실행 로그를 확인하세요. | – | – | – |');
+            const body = rows.join('\n');
+            const request = { owner: context.repo.owner, repo: context.repo.repo, issue_number: context.issue.number };
+            const comments = await github.paginate(github.rest.issues.listComments, {...request, per_page: 100});
+            const prior = comments.find(comment => comment.user?.login === 'github-actions[bot]' && comment.body?.startsWith(marker));
+            if (prior) {
+              await github.rest.issues.updateComment({owner: request.owner, repo: request.repo, comment_id: prior.id, body});
+            } else {
+              await github.rest.issues.createComment({...request, body});
+            }

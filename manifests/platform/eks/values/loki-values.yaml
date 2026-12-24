@@ -1,0 +1,24 @@
+loki:
+  storage:
+    bucketNames:
+      chunks: <s3_bucket>
+    object_store:
+      s3:
+        endpoint: s3.ap-northeast-2.amazonaws.com
+        region: ap-northeast-2
+        native_aws_auth_enabled: true
+
+singleBinary:
+  nodeSelector:
+    role: app
+  affinity:
+    nodeAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 100
+          preference:
+            matchExpressions:
+              - key: topology.kubernetes.io/zone
+                operator: In
+                values: [ap-northeast-2a]
+  persistence:
+    storageClass: gp3-loki

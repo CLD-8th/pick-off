@@ -1,0 +1,88 @@
+# kube-prometheus-stack - 온프레미스 값 (kubeadm, 워커 2대 · 노드당 4 CPU / 4GB 기준)
+
+# kubeadm 컨트롤 플레인 구성 요소는 기본적으로 127.0.0.1에만 메트릭을 열어 수집이 실패함
+# → 수집 · 기본 규칙을 끔 (켜 두면 TargetDown 경보가 계속 발생)
+kubeEtcd:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeControllerManager:
+  enabled: false
+kubeProxy:
+  enabled: false
+defaultRules:
+  rules:
+    etcd: false
+    kubeSchedulerAlerting: false
+    kubeSchedulerRecording: false
+    kubeControllerManager: false
+    kubeProxy: false
+
+prometheusOperator:
+  admissionWebhooks:
+    # 인증서 생성 Job이 필요한 웹훅을 끔 - Argo CD 동기화 시 Job · caBundle 차이가 생기지 않도록 (EKS와 동일)
+    # (대신 PrometheusRule 문법 오류를 적용 시점에 막지 못하므로, 규칙 수정 후 Prometheus 화면에서 로드 여부 확인)
+    enabled: false
+  tls:
+    enabled: false
+  resources:
+    requests:
+      cpu: 50m
+      memory: 96Mi
+
+prometheus:
+  prometheusSpec:
+    scrapeInterval: 15s
+    # 양쪽 환경의 시험 이력을 같은 기간 동안 보존한다.
+    retention: 7d
+    # 디스크가 가득 차지 않도록 PV(10Gi)보다 작게 용량 상한 지정
+    retentionSize: 8GB
+    # 앱 오버레이의 수집 대상과 경보 규칙은 Helm release 라벨을 사용하지 않는다.
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    resources:
+      requests:
+        cpu: 100m
+        memory: 512Mi
+      limits:
+        memory: 1Gi
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          # platform/onprem/resources/prometheus-local-storage.yaml (k8s-worker1의 로컬 디렉터리)
+          storageClassName: onprem-prometheus-local
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 10Gi
+
+alertmanager:
+  alertmanagerSpec:
+    resources:
+      requests:
+        cpu: 20m
+        memory: 64Mi
+
+grafana:
+  enabled: true
+  # Service는 ClusterIP - 호스트 PC에서 port-forward로 접속
+  service:
+    type: ClusterIP
+  defaultDashboardsTimezone: Asia/Seoul
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+
+kube-state-metrics:
+  resources:
+    requests:
+      cpu: 20m
+      memory: 64Mi
+
+prometheus-node-exporter:
+  resources:
+    requests:
+      cpu: 20m
+      memory: 32Mi

@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>경기 운영 · Pickoff</title>
+  <link rel="stylesheet" href="/assets/pickoff/home.css">
+  <link rel="stylesheet" href="/assets/pickoff/ops.css">
+  <script type="module" src="/assets/pickoff/ops.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">본문 바로가기</a>
+  <header class="site-header"><div class="wrap header-inner">
+    <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span>Pickoff</a>
+    <a class="ops-home" href="/">홈으로</a>
+  </div></header>
+  <main id="main" class="ops-main">
+    <h1>경기 운영</h1>
+    <p id="access" role="status">운영 권한을 확인하는 중입니다.</p>
+    <button class="text-button" id="check-access" hidden>권한 다시 확인</button>
+    <div id="work" hidden>
+      <nav class="ops-nav" aria-label="운영 업무">
+        <a href="#big-match">빅매치 예약</a><a href="#fixtures">경기 관리</a><a href="#register">수동 경기 등록</a><a href="#reviews">보류 검토</a>
+      </nav>
+      <div id="feedback" role="status" tabindex="-1"></div>
+      <div id="recovery" hidden><button class="text-button" type="button" id="retry-command">같은 요청으로 재시도</button></div>
+      <section class="ops-panel" id="fixtures" hidden>
+        <h2>경기 관리</h2>
+        <form id="lookup-fixture" class="lookup"><label>수동 경기 ID<input name="fixtureId" type="text" inputmode="numeric" pattern="[1-9][0-9]{0,19}" maxlength="20" autocomplete="off" required></label><button class="button" type="submit">경기 조회</button></form>
+        <div id="fixture-tools" hidden>
+          <dl class="facts" id="fixture-state"></dl>
+          <h3>배당 게시</h3>
+          <form id="odds" class="ops-form"><div class="fields three">
+            <label>홈 승<input name="home" type="text" inputmode="decimal" pattern="[1-9][0-9]{0,9}([.][0-9]{1,6})?" autocomplete="off" required></label>
+            <label>무승부<input name="draw" type="text" inputmode="decimal" pattern="[1-9][0-9]{0,9}([.][0-9]{1,6})?" autocomplete="off" required></label>
+            <label>원정 승<input name="away" type="text" inputmode="decimal" pattern="[1-9][0-9]{0,9}([.][0-9]{1,6})?" autocomplete="off" required></label>
+          </div><label>처리 근거<textarea name="evidence" rows="2" data-max-chars="500" maxlength="1000" required></textarea></label><button class="button" type="submit">배당 게시</button></form>
+          <h3>일정 변경</h3>
+          <form id="schedule-command" class="ops-form"><div class="fields">
+            <label>변경할 상태<select name="action"><option value="RESCHEDULE">킥오프 시각 변경</option><option value="POSTPONE">일정 미정으로 연기</option><option value="START">경기 시작</option><option value="CANCEL">경기 취소</option></select></label>
+            <label>새 킥오프 (한국 시간)<input name="startsAt" type="datetime-local" step="1" required></label>
+          </div><label>처리 근거<textarea name="evidence" rows="2" data-max-chars="500" maxlength="1000" required></textarea></label><button class="button" type="submit">일정 반영</button></form>
+          <h3>결과 처리</h3>
+          <form id="result-command" class="ops-form"><div class="fields three">
+            <label>결과 처리 방식<select name="action"><option value="HOLD">결과 확인 보류</option><option value="CONFIRM">정규시간 점수 확정</option></select></label>
+            <label>홈 득점<input name="homeGoals" type="number" min="0" max="65535" step="1" required></label><label>원정 득점<input name="awayGoals" type="number" min="0" max="65535" step="1" required></label>
+          </div><label>처리 근거<textarea name="evidence" rows="2" data-max-chars="500" maxlength="1000" required></textarea></label><button class="button" type="submit">결과 반영</button></form>
+        </div>
+      </section>
+      <section class="ops-panel" id="register" hidden>
+        <h2>수동 경기 등록</h2>
+        <form id="register-form" class="ops-form"><div class="fields three">
+          <fieldset class="entity"><legend>대회</legend>
+            <label>대회 지정 방식<select name="leagueMode"><option value="existingId">기존 ID</option><option value="newName">새 이름</option></select></label>
+            <label>대회 ID<input name="league" type="text" inputmode="numeric" pattern="[1-9][0-9]{0,19}" maxlength="20" autocomplete="off" list="league-ids" required></label>
+          </fieldset><fieldset class="entity"><legend>홈 팀</legend>
+            <label>홈 팀 지정 방식<select name="homeMode"><option value="newName">새 이름</option><option value="existingId">기존 ID</option></select></label>
+            <label>홈 팀 이름<input name="home" type="text" data-max-chars="160" maxlength="320" autocomplete="off" required></label>
+          </fieldset><fieldset class="entity"><legend>원정 팀</legend>
+            <label>원정 팀 지정 방식<select name="awayMode"><option value="newName">새 이름</option><option value="existingId">기존 ID</option></select></label>
+            <label>원정 팀 이름<input name="away" type="text" data-max-chars="160" maxlength="320" autocomplete="off" required></label>
+          </fieldset>
+        </div><datalist id="league-ids"></datalist><div class="fields">
+          <label>시즌<input name="seasonKey" type="text" data-max-chars="32" maxlength="64" autocomplete="off" required></label><label>킥오프 (한국 시간)<input name="startsAt" type="datetime-local" step="1" required></label>
+        </div><label>처리 근거<textarea name="evidence" rows="2" data-max-chars="500" maxlength="1000" required></textarea></label><button class="button" type="submit">경기 등록</button></form>
+      </section>
+      <section class="ops-panel" id="big-match" hidden>
+        <div class="section-heading"><h2>빅매치 예약 내역</h2>
+          <button class="text-button" type="button" id="refresh-reservations">새로고침</button>
+        </div>
+        <div class="filter-options reservation-period" role="group" aria-label="예약 기간">
+          <button type="button" data-ended="false" aria-pressed="true">예정·진행 중</button>
+          <button type="button" data-ended="true" aria-pressed="false">종료</button>
+        </div>
+        <p id="reservation-status" class="quiet" role="status"></p>
+        <ul class="reservation-list" id="reservations" aria-label="빅매치 예약"></ul>
+        <button class="text-button" type="button" id="more-reservations" hidden>예약 더 보기</button>
+        <h3>예약 등록·변경</h3>
+        <form id="reserve" class="ops-form">
+          <div class="fields">
+            <label>경기 날짜 (한국 시간)<input name="fixtureDate" type="date"></label>
+            <label>경기 선택<select name="fixtureChoice" aria-describedby="reserve-schedule-status" disabled><option value="">목록에서 선택</option></select></label>
+          </div>
+          <p id="reserve-schedule-status" class="quiet" role="status" hidden></p>
+          <button class="text-button" type="button" id="retry-reserve-schedule" hidden>경기 목록 다시 불러오기</button>
+          <div class="lookup">
+            <label>경기 ID<input name="fixtureId" type="text" inputmode="numeric" pattern="[1-9][0-9]{0,19}" maxlength="20" autocomplete="off" aria-describedby="reserve-id-hint"></label>
+            <button class="text-button" type="button" id="find-reserve-fixture">ID로 경기 찾기</button>
+          </div>
+          <p id="reserve-id-hint" class="quiet">목록에서 고르면 경기 ID가 자동으로 입력됩니다. 경기 ID와 예약 시각을 직접 입력할 수도 있습니다.</p>
+          <p id="reserve-fixture-status" class="quiet" role="status" hidden></p>
+          <div class="fields"><label>예약 시작 (한국 시간)<input name="startsAt" type="datetime-local" step="1" required></label><label>예약 종료 (한국 시간)<input name="endsAt" type="datetime-local" step="1" required></label></div>
+          <p class="quiet">예약 구간은 5분 이상이어야 합니다.</p><button class="button" type="submit">예약 반영</button>
+        </form>
+      </section>
+      <section class="ops-panel" id="reviews" hidden>
+        <div class="section-heading"><h2>보류 검토</h2><button type="button" class="text-button" id="load-holds">목록 새로고침</button></div>
+        <ul class="hold-list" id="holds"></ul><button class="text-button" type="button" id="next-holds" hidden>다음 보류 더 보기</button>
+        <form id="lookup-review" class="lookup"><label>검토 ID<input name="reviewId" type="text" inputmode="numeric" pattern="[1-9][0-9]{0,19}" maxlength="20" autocomplete="off" required></label><button class="button" type="submit">검토 조회</button></form>
+        <article id="review-tools" hidden>
+          <h3>검토 상세</h3><dl class="facts" id="review-state"></dl>
+          <details><summary>판단 근거 보기</summary><pre id="evidence"></pre></details>
+          <form id="review-command" class="ops-form">
+            <label>처리할 작업<select name="action" required></select></label>
+            <label>처리 근거<textarea name="reason" rows="2" data-max-chars="500" maxlength="1000" required></textarea></label><button class="button" type="submit">검토 결과 반영</button>
+          </form>
+        </article>
+      </section>
+      <section id="receipt" class="ops-panel" aria-labelledby="receipt-title" hidden>
+        <h2 id="receipt-title">처리 영수증</h2><dl class="facts" id="receipt-fields"></dl>
+      </section>
+    </div>
+  </main>
+  <footer class="wrap deployment-footer" aria-label="배포 정보" translate="no">
+    <dl><div><dt>APP_SITE</dt><dd><!--app-site--></dd></div>
+      <div><dt>APP_VERSION</dt><dd><!--app-version--></dd></div></dl>
+  </footer>
+  <dialog id="confirm" aria-labelledby="confirm-title"><div class="dialog-inner">
+    <h2 id="confirm-title">처리 확인</h2><p id="confirm-message"></p>
+    <form method="dialog" class="confirm-actions"><button class="text-button" value="cancel" autofocus>돌아가기</button><button class="button" value="accept">확인하고 반영</button></form>
+  </div></dialog>
+</body>
+</html>

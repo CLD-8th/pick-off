@@ -1,0 +1,25 @@
+# karpenter-values.yaml
+
+# Karpenter - EKS 값
+# 관리형 노드 그룹은 그대로 두고, 자리가 부족해 Pending인 Pod가 생길 때만 노드를 추가
+settings:
+  clusterName: team02-prod-eks
+  # 중단 알림 큐 - Terraform eks 루트 출력값 (output karpenter.interruption_queue)
+  interruptionQueue: team02-prod-karpenter
+
+serviceAccount:
+  create: true
+  # Terraform의 Pod Identity 연결(kube-system / karpenter)과 이름이 같아야 함
+  name: karpenter
+
+# 차트 기본값: 2개, 서로 다른 노드 · 서로 다른 AZ(필수), Karpenter가 만든 노드에는 배치하지 않음
+replicas: 2
+
+controller:
+  # 설치 후 실제 사용량에 따라 조정
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 512Mi

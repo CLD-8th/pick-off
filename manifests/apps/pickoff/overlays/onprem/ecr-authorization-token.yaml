@@ -1,0 +1,19 @@
+# Access Key와 ECR key 발급 yaml
+
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: ECRAuthorizationToken
+metadata:
+  name: pickoff-ecr-token
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+spec:
+  region: ap-northeast-2
+  # pickoff 네임스페이스에 미리 만든 ECR 이미지 다운로드용 인증 정보를 참조한다.
+  auth:
+    secretRef:
+      accessKeyIDSecretRef:
+        name: aws-ecr-credentials # 온프레미스에서 생성된 Secret 값으로 바꿔넣기
+        key: AWS_ACCESS_KEY_ID
+      secretAccessKeySecretRef:
+        name: aws-ecr-credentials # 온프레미스에서 생성된 Secret 값으로 바꿔넣기
+        key: AWS_SECRET_ACCESS_KEY

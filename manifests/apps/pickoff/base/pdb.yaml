@@ -1,0 +1,19 @@
+# pdb.yaml
+
+# 노드 drain · 교체 등 자발적 중단 시 동시에 내려가는 앱 Pod 수를 1개로 제한 (두 환경 공통)
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: pickoff-app
+  labels:
+    app.kubernetes.io/name: pickoff-app
+spec:
+  # Pod 수와 관계없이 한 번에 1개만 (EKS HPA로 4개가 되어도 동일)
+  # minAvailable: 1이면 Pod 4개일 때 3개까지 동시에 내려갈 수 있음
+  maxUnavailable: 1
+  # Ready가 아닌 Pod는 PDB와 관계없이 evict 허용
+  # 모든 Pod가 비정상(CrashLoop 등)일 때 drain이 멈추는 것을 방지
+  unhealthyPodEvictionPolicy: AlwaysAllow
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: pickoff-app

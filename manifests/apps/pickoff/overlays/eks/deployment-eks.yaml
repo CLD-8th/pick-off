@@ -1,0 +1,40 @@
+# deployment-eks.yaml
+
+# EKS 전용 Deployment 변경 (JSON Patch)
+# replicas 제거: Pod 수는 HPA가 관리 (Argo CD와 HPA가 replicas 값을 두고 충돌하지 않도록)
+- op: remove
+  path: /spec/replicas
+# 이관 Job이 성공한 뒤 웹 Deployment를 동기화
+- op: add
+  path: /metadata/annotations/argocd.argoproj.io~1sync-wave
+  value: "2"
+# 앱이 현재 실행 환경을 구분하는 값
+- op: add
+  path: /spec/template/spec/containers/0/env/-
+  value:
+    name: APP_SITE
+    value: eks
+# Pod 분산 배치
+# - AZ: 필수. Pod 2개면 2a · 2c에 1개씩, 4개면 2:2 (한 AZ가 중단돼도 다른 AZ의 Pod가 요청 처리)
+#       자리가 없으면 한 AZ에 몰리지 않고 Pending (Karpenter가 Pending Pod를 보고 해당 AZ에 노드 생성)
+# - 노드: 선호. 같은 AZ 안에 Pod가 2개일 때 가능하면 다른 노드에 배치
+# - matchLabelKeys: 롤링 업데이트 중 이전 버전 Pod를 제외하고 같은 버전 Pod끼리만 분산 계산
+- op: add
+  path: /spec/template/spec/topologySpreadConstraints
+  value:
+    - maxSkew: 1
+      topologyKey: topology.kubernetes.io/zone
+      whenUnsatisfiable: DoNotSchedule
+      labelSelector:
+        matchLabels:
+          app.kubernetes.io/name: pickoff-app
+      matchLabelKeys:
+        - pod-template-hash
+    - maxSkew: 1
+      topologyKey: kubernetes.io/hostname
+      whenUnsatisfiable: ScheduleAnyway
+      labelSelector:
+        matchLabels:
+          app.kubernetes.io/name: pickoff-app
+      matchLabelKeys:
+        - pod-template-hash

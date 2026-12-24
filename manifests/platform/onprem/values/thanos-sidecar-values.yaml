@@ -1,0 +1,20 @@
+prometheus:
+  prometheusSpec:
+    externalLabels:
+      cluster: pickoff-onprem
+    volumes:
+      - name: thanos-objstore
+        projected:
+          sources:
+            - configMap:
+                name: thanos-objstore
+            - configMap:
+                name: seaweedfs-ca
+                items:
+                  - key: ca.crt
+                    path: ca.crt
+    containers:
+      - name: thanos-sidecar
+        envFrom:
+          - secretRef:
+              name: seaweedfs-thanos

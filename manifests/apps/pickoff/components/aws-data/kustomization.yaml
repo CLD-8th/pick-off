@@ -1,0 +1,17 @@
+# kustomization.yaml
+
+# 두 환경(온프레미스 · EKS) overlay가 함께 불러오는 AWS 리소스(RDS · Valkey · Secrets Manager) 연결 구성
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+
+resources:
+  - configmap.yaml
+  - externalsecret-db.yaml
+  - externalsecret-app.yaml
+
+patches:
+  # 연결 정보 · 비밀 값 주입 + 변경 시 Reloader 재배포
+  - path: deployment-patch.yaml
+    target:
+      kind: Deployment
+      name: pickoff-app

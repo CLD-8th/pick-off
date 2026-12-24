@@ -1,0 +1,42 @@
+# kustomization.yaml
+
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: pickoff
+
+resources:
+  - ../../base
+  - migrate-job.yaml
+  - hpa.yaml
+  - targetgroupbinding.yaml
+  # 모니터링 (kube-prometheus-stack의 Prometheus Operator CRD 필요)
+  - servicemonitor.yaml
+  - external-secrets-podmonitor.yaml
+  - prometheusrule.yaml
+  - ../../base/dashboards
+  - alertmanagerconfig.yaml
+  - externalsecret-slack.yaml
+
+components:
+  # RDS · Valkey · Secrets Manager 연결 구성 (온프레미스 overlay와 공통)
+  - ../../components/aws-data
+
+patches:
+  - path: configmap-eks.yaml
+  - path: deployment-eks.yaml
+    target:
+      kind: Deployment
+      name: pickoff-app
+
+replacements:
+  - source:
+      kind: Deployment
+      name: pickoff-app
+      fieldPath: spec.template.spec.containers.[name=app].image
+    targets:
+      - select:
+          kind: Job
+          name: pickoff-migrate
+        fieldPaths:
+          - spec.template.spec.containers.[name=migrate].image

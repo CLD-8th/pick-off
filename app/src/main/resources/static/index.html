@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f1">
+  <title>Pickoff · 경기 일정</title>
+  <link rel="stylesheet" href="/assets/pickoff/home.css">
+  <link rel="modulepreload" href="/assets/pickoff/api.js">
+  <link rel="modulepreload" href="/assets/pickoff/schedule.js">
+  <link rel="modulepreload" href="/assets/pickoff/fixture-view.js">
+  <script type="module" src="/assets/pickoff/home.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">본문 바로가기</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span>Pickoff</a>
+      <nav class="navigation" aria-label="주 메뉴">
+        <a href="#schedule" aria-current="page">경기</a>
+        <a href="/my-predictions">내 예측</a>
+        <a href="/leaderboard">순위</a>
+      </nav>
+      <div class="account" id="account">
+        <button class="login" type="button" data-open-login aria-haspopup="dialog">로그인</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap page" id="main">
+    <div class="date-line">
+      <strong>오늘의 경기</strong>
+      <time id="schedule-date"></time>
+    </div>
+
+    <section class="featured" aria-labelledby="featured-title" aria-busy="true" id="featured">
+      <picture class="featured-media" aria-hidden="true">
+        <source media="(max-width: 680px)"
+          srcset="/assets/pickoff/stadium-640.webp 640w, /assets/pickoff/stadium-960.webp 960w"
+          sizes="calc(100vw - 30px)">
+        <img src="/assets/pickoff/stadium.webp"
+          srcset="/assets/pickoff/stadium-640.webp 640w, /assets/pickoff/stadium-960.webp 960w, /assets/pickoff/stadium.webp 1580w"
+          sizes="(min-width: 1344px) 923px, 73vw" width="1580" height="2359" fetchpriority="high" alt="">
+      </picture>
+      <div class="featured-inner">
+        <div class="featured-context" id="featured-context"></div>
+        <h1 id="featured-title">경기 일정 확인 중</h1>
+        <div class="featured-actions">
+          <button class="button featured-button" id="featured-open" type="button" aria-controls="fixture-detail" aria-expanded="false" hidden>승부 예측<span class="chevron" aria-hidden="true"></span></button>
+          <button class="button featured-button" id="featured-schedule" type="button" hidden>주간 일정 보기<span class="chevron" aria-hidden="true"></span></button>
+          <span id="featured-cutoff"></span>
+        </div>
+      </div>
+      <div class="featured-crests" id="featured-crests" aria-hidden="true"></div>
+    </section>
+
+    <div class="board">
+      <section id="schedule" aria-labelledby="schedule-title">
+        <div class="section-heading">
+          <h2 id="schedule-title">경기 일정</h2>
+          <span class="quiet" id="fixture-count" aria-live="polite"></span>
+        </div>
+        <div class="schedule-period">
+          <div class="period-options" id="schedule-period" role="group" aria-label="조회 기간">
+            <button type="button" data-period="today" aria-pressed="true">오늘</button>
+            <button type="button" data-period="week" aria-pressed="false">주간</button>
+            <button type="button" data-period="month" aria-pressed="false">월간</button>
+          </div>
+          <button class="range-toggle" id="range-toggle" type="button" aria-controls="custom-range-form" aria-expanded="false">기간 지정</button>
+          <p class="range-label" id="fixture-range"></p>
+        </div>
+        <form class="custom-range-form" id="custom-range-form" autocomplete="off" novalidate hidden>
+          <label class="date-choice" for="fixture-from">시작 날짜
+            <input id="fixture-from" name="fromDate" type="date" min="1000-01-01" max="9999-12-31" required>
+          </label>
+          <label class="date-choice" for="fixture-to">종료 날짜
+            <input id="fixture-to" name="toDate" type="date" min="1000-01-01" max="9999-12-31" required>
+          </label>
+          <button class="button" type="submit">기간 적용</button>
+          <p class="range-error" id="range-error" role="status"></p>
+        </form>
+        <div class="schedule-categories">
+          <div class="filter-row">
+            <span id="sport-label">종목</span>
+            <div class="filter-options" id="sport-filter" role="group" aria-labelledby="sport-label">
+              <button type="button" data-sport="" aria-pressed="true" aria-label="전체 종목">전체</button>
+              <button type="button" data-sport="soccer" aria-pressed="false">축구</button>
+              <button type="button" data-sport="basketball" aria-pressed="false">농구</button>
+              <button type="button" data-sport="american_football" aria-pressed="false">미식축구</button>
+              <button type="button" data-sport="hockey" aria-pressed="false">아이스하키</button>
+            </div>
+          </div>
+          <div class="filter-row">
+            <span id="league-label">리그</span>
+            <div class="filter-options" id="league-filter" role="group" aria-labelledby="league-label">
+              <button type="button" data-league="" aria-pressed="true">전체 리그</button>
+            </div>
+          </div>
+        </div>
+        <div class="filters">
+          <div class="status-filter" id="fixture-filter" role="group" aria-label="경기 상태">
+            <button type="button" data-filter="all" aria-pressed="true">전체</button>
+            <button type="button" data-filter="waiting" aria-pressed="false">접수 대기</button>
+            <button type="button" data-filter="open" aria-pressed="false">접수 중</button>
+            <button type="button" data-filter="live" aria-pressed="false">경기 중</button>
+            <button type="button" data-filter="finished" aria-pressed="false">종료</button>
+          </div>
+        </div>
+        <div class="league-feedback" id="league-feedback" hidden>
+          <p class="side-message" id="league-status" role="status"></p>
+          <button class="text-button" id="retry-leagues" type="button">리그 목록 다시 시도</button>
+        </div>
+        <div class="panel fixture-list" id="fixture-list" aria-busy="true">
+          <p class="empty-state" role="status">일정을 불러오는 중입니다.</p>
+        </div>
+        <div class="list-end">
+          <button class="text-button schedule-more" type="button" id="expand-schedule" aria-controls="fixture-list" hidden>경기 더 보기<span class="chevron" aria-hidden="true"></span></button>
+        </div>
+      </section>
+
+      <aside class="sidebar" id="schedule-sidebar" aria-label="내 예측과 순위, 경기 상세">
+        <section class="panel side-card" id="my-picks" aria-labelledby="my-picks-title">
+          <div class="section-heading">
+            <h2 id="my-picks-title">내 예측</h2>
+            <a class="text-button" href="/my-predictions" id="all-picks" hidden>전체 보기<span class="chevron" aria-hidden="true"></span></a>
+          </div>
+          <div class="balance" id="wallet" hidden><span>사용 가능</span><strong id="wallet-value"></strong></div>
+          <div id="pick-list"><p class="side-message">로그인하면 예측과 보유 포인트를 확인할 수 있습니다.</p></div>
+          <button class="text-button pick-account-action" id="pick-login" type="button" data-open-login aria-haspopup="dialog">로그인</button>
+          <div class="member-actions" id="member-actions" hidden>
+            <button class="text-button" id="edit-nickname" type="button" aria-haspopup="dialog">닉네임 수정</button>
+            <button class="text-button" id="open-ledger" type="button" aria-haspopup="dialog">포인트 내역</button>
+            <a class="text-button" href="/ops" id="operator-link" hidden>운영자 화면</a>
+            <button class="text-button" id="sign-out" type="button">로그아웃</button>
+          </div>
+          <p class="side-message" id="member-status" role="status"></p>
+        </section>
+        <section class="panel ranking-peek" aria-labelledby="rank-title">
+          <h3 id="rank-title">포인트 순위</h3>
+          <a class="text-button" href="/leaderboard" id="open-ranking">순위 보기<span class="chevron" aria-hidden="true"></span></a>
+        </section>
+        <section class="fixture-detail" id="fixture-detail" aria-label="경기 상세" tabindex="-1" hidden>
+          <header class="fixture-detail-header">
+            <div class="fixture-detail-meta" id="fixture-detail-meta"></div>
+            <button class="close-button" type="button" id="close-fixture" aria-label="경기 상세 닫기">×</button>
+          </header>
+          <div id="fixture-detail-content"></div>
+        </section>
+      </aside>
+    </div>
+  </main>
+  <footer class="wrap deployment-footer" aria-label="배포 정보" translate="no">
+    <dl><div><dt>APP_SITE</dt><dd><!--app-site--></dd></div>
+      <div><dt>APP_VERSION</dt><dd><!--app-version--></dd></div></dl>
+  </footer>
+
+  <dialog id="login-dialog" aria-labelledby="login-title">
+    <div class="dialog-inner">
+      <div class="section-heading">
+        <h2 id="login-title">로그인</h2>
+        <form method="dialog"><button class="close-button" type="submit" aria-label="닫기">×</button></form>
+      </div>
+      <div class="login-methods">
+        <p class="side-message login-feedback" id="login-feedback" role="status" hidden></p>
+        <a class="button login-kakao" href="/api/v1/auth/kakao/authorize">카카오 로그인</a>
+        <!-- google-login -->
+        <a class="button login-google" href="/api/v1/auth/google/authorize">구글 로그인</a>
+        <!-- /google-login -->
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="info-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-inner">
+      <div class="section-heading">
+        <div>
+          <button class="text-button dialog-back" id="dialog-back" type="button" hidden>목록으로 돌아가기</button>
+          <h2 id="dialog-title">정보</h2>
+        </div>
+        <form method="dialog"><button class="close-button" type="submit" aria-label="닫기">×</button></form>
+      </div>
+      <div id="dialog-content"></div>
+    </div>
+  </dialog>
+</body>
+</html>

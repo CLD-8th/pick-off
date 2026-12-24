@@ -1,0 +1,22 @@
+# argocd-cm-patch.yaml
+
+# Argo CD argocd-cm 패치 - 온프레미스 · EKS 공통 (Git 동기화 대상 아님, 설치 직후 수동 적용)
+# 적용: kubectl -n argocd patch configmap argocd-cm --type merge --patch-file clusters/argocd-cm-patch.yaml
+# 확인: kubectl -n argocd get configmap argocd-cm -o yaml | grep 'argoproj.io_Application'
+#
+# Application 리소스의 health 평가 복원 (Argo CD 1.8에서 제거됨)
+# 루트 Application이 자식 Application의 Sync Wave 순서대로 이전 단계가 Healthy가 될 때까지 기다리도록 함
+data:
+  resource.customizations.health.argoproj.io_Application: |
+    hs = {}
+    hs.status = "Progressing"
+    hs.message = ""
+    if obj.status ~= nil then
+      if obj.status.health ~= nil then
+        hs.status = obj.status.health.status
+        if obj.status.health.message ~= nil then
+          hs.message = obj.status.health.message
+        end
+      end
+    end
+    return hs

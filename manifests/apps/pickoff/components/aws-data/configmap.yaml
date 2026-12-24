@@ -1,0 +1,16 @@
+# configmap.yaml
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: pickoff-app-aws-data
+  labels:
+    app.kubernetes.io/name: pickoff-app
+data:
+  # Terraform data 루트 출력값 (rds_endpoint · rds_port · rds_db_name)
+  DB_JDBC_URL: jdbc:mysql://<rds_endpoint>:3306/pickoff?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true
+  # Terraform data 루트 출력값 (valkey_endpoint · valkey_port)
+  VALKEY_HOST: <cache_endpoint>
+  VALKEY_PORT: "6379"
+  # ElastiCache 전송 구간 암호화(TLS) 적용
+  SPRING_DATA_REDIS_SSL_ENABLED: "true"

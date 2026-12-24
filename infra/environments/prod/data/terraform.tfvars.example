@@ -1,0 +1,10 @@
+# data 루트 담당자의 학생 ID를 지정한다.
+owner = "REPLACE_ME"
+
+# RDS 기본값을 바꿀 때는 CI의 PROD_DATA_MYSQL_* 저장소 변수에도 같은 값을 지정한다.
+# mysql_db_name                   = "pickoff"
+# mysql_username                  = "admin"
+# mysql_final_snapshot_identifier = "team02-prod-mysql-final"
+
+# 최초 생성일을 입력하고 이후에도 CI의 PROD_OBSERVABILITY_BUCKET_DATE와 같은 값을 유지한다.
+observability_bucket_date = "YYYYMMDD"

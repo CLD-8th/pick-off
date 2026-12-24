@@ -1,0 +1,116 @@
+2026-12-22 | HoYongJin | docs: CloudWatch 운영 대시보드 설명 추가
+2026-12-20 | MyungSu-2 | fix: README 최신화
+2026-12-17 | HoYongJin | fix(iam): PR Plan 대시보드 조회 권한 추가
+2026-12-17 | HoYongJin | feat(cloudwatch): 운영 모니터링 대시보드 추가
+2026-12-17 | MyungSu-2 | fix: terraform fmt
+2026-12-17 | MyungSu-2 | fix: 두 개로 운영하는 시스템 Pod AZ별 1개씩 배치 / 관리형 노드 그룹 한도 4개로 증가
+2026-12-16 | MyungSu-2 | feat: 관리용 EC2 정리 스크립트 / karpenter 생성 노드 정리 스크립트 추가
+2026-12-16 | MyungSu-2 | feat: .gitattributes 추가
+2026-12-15 | HoYongJin | feat(eks): Loki·Thanos S3 접근용 Pod Identity 추가
+2026-12-15 | HoYongJin | feat(data): Loki·Thanos용 S3 버킷 추가
+2026-12-15 | MyungSu-2 | feat: Karpenter 적용
+2026-12-15 | MyungSu-2 | feat: Karpenter 리소스 추가
+2026-12-15 | MyungSu-2 | fix: 클러스터 생성자 관리자 Access Entry 삭제
+2026-12-15 | JUNI026 | fix: 경보 문구 수정
+2026-12-15 | MyungSu-2 | feat: Node Group AMI Version / EKS AddOn Version 고정
+2026-12-15 | JUNI026 | fix: 경보 문구 수정
+2026-12-15 | JUNI026 | fix: Alert Root Terraform Provider Lock File 추가
+2026-12-15 | JUNI026 | feat: 운영 경보 리소스 조회 권한 추가
+2026-12-15 | JUNI026 | fix: Plan CI IAM 권한 충돌 해결
+2026-12-15 | JUNI026 | fix: Plan CI IAM 권한 충돌 해결
+2026-12-15 | JUNI026 | refactor/alert
+2026-12-15 | JUNI026 | fix: main
+2026-12-15 | JUNI026 | fix: env값 변경
+2026-12-15 | JUNI026 | refactor/alert
+2026-12-15 | JUNI026 | feat: 경보
+2026-12-14 | HoYongJin | fix(ci): Slack 알림 리소스 조회 권한 추가
+2026-12-14 | HoYongJin | fix(lambda): 앱 빅매치 최소 예약 시간을 5분으로 조정
+2026-12-14 | HoYongJin | fix(lambda): 빅매치 중 Slow 복구 시 가중치 복원
+2026-12-14 | HoYongJin | chore(lambda): 테스트 스크립트를 scripts로 이동
+2026-12-14 | HoYongJin | feat(lambda): ALB 가중치 변경 Slack 알림 추가
+2026-12-11 | MyungSu-2 | feat: Terraform Plan Role 권한 추가 - Secrets Manager 관련
+2026-12-10 | MyungSu-2 | fix: README 수정 - 설명 추가
+2026-12-10 | MyungSu-2 | fix: README 수정 - Secrets Manager 반영
+2026-12-10 | HoYongJin | ci: 인프라 워크플로를 팀 러너로 전환
+2026-12-10 | MyungSu-2 | feat: 배포 및 전환 알림 Secret 추가 / 권한 수정
+2026-12-10 | HoYongJin | chore: 러너용 관리 EC2 사양 조정 및 AMI 고정
+2026-12-10 | MyungSu-2 | feat: Secrets Manager 모듈 추가 / foundation 루트 수정 - 모듈 호출 / eks 루트 수정 - eso 권한 추가
+2026-12-09 | HoYongJin | refactor(hybrid): 완료된 빅매치 IAM 주소 이관 선언 제거
+2026-12-09 | HoYongJin | fix(lambda): 배포 ZIP 내부 파일 권한을 0644로 고정
+2026-12-09 | HoYongJin | feat(script): 일일 인프라 시작과 종료 스크립트 추가
+2026-12-08 | HoYongJin | refactor(hybrid): 빅매치 앱 IAM을 Lambda 모듈로 이동
+2026-12-07 | HoYongJin | docs: 빅매치 예약 환경 설정과 Lambda 시험 방법 정리
+2026-12-07 | HoYongJin | ci: Lambda 상태 전이 검증과 PR 결과 댓글 추가
+2026-12-07 | HoYongJin | feat: 빅매치 예약 경로와 AWS 권한을 EKS 앱에 연결
+2026-12-07 | HoYongJin | feat: 전환 Lambda에서 빅매치 예약 개정과 시간 경계 판정
+2026-12-04 | JUNI026 | fix:workflow
+2026-12-04 | HoYongJin | add ci tfvars example
+2026-12-04 | HoYongJin | fix(ci): hybrid Terraform Plan 조회 권한 보완
+2026-12-04 | HoYongJin | fix(hybrid): EIP 연결로 인한 허브 EC2 교체 방지
+2026-12-04 | HoYongJin | chore: IntelliJ 설정 파일 Git 추적 해제
+2026-12-04 | HoYongJin | fix(dns): ALB와 Route 53의 타깃 그룹별 readiness 점검 연결
+2026-12-04 | HoYongJin | refactor(hybrid): Terraform 버전 제약을 루트로 통합
+2026-12-04 | HoYongJin | fix(network): WireGuard 라우팅 테이블 출력 추가
+2026-12-04 | HoYongJin | ci: hybrid plan 입력을 GitHub Variables로 연결
+2026-12-04 | MyungSu-2 | README Update
+2026-12-03 | HoYongJin | feat: Valkey 복제 그룹에 TLS 전용 연결 적용
+2026-12-03 | HoYongJin | feat: prod data 루트와 RDS 운영 설정 구성
+2026-12-03 | MyungSu-2 | fix: Network 루트 GitHub Variables 추가
+2026-12-03 | MyungSu-2 | feat: Isolated 서브넷 NACL 작성
+2026-12-03 | MyungSu-2 | fix: Network 모듈 / 루트 수정
+2026-12-03 | JUNI026 | feat:AccessEntry
+2026-12-03 | JUNI026 | feat:AccessEntry
+2026-12-03 | HoYongJin | refactor: 하이브리드 공통 태그 변수화
+2026-12-03 | devops-proj-dev | Align network routing with the lab structure
+2026-12-03 | HoYongJin | fix: 하이브리드 Terraform plan 입력 연결
+2026-12-03 | HoYongJin | chore: 하이브리드 Terraform 잠금 파일 추가
+2026-12-03 | HoYongJin | chore: 로컬 검증 테스트 제외
+2026-12-03 | HoYongJin | feat: 하이브리드 트래픽 전환 Lambda 구성
+2026-12-03 | devops-proj-dev | Refactor network and data Terraform configuration
+2026-12-03 | JUNI026 | Revert "feat:add-new-role"
+2026-12-03 | JUNI026 | feat:add-new-role
+2026-12-03 | devops-proj-dev | wip: add prod data infrastructure
+2026-12-03 | JUNI026 | fix/ci
+2026-12-03 | Dohyun | Update terraform.tfvars.example
+2026-12-03 | Dohyun | Update terraform.tfvars.example
+2026-12-03 | devops-proj-dev | docs: hide network values in example
+2026-12-03 | JUNI026 | fix:Terraform
+2026-12-02 | JUNI026 | refactor/fmt
+2026-12-02 | JUNI026 | fix:value
+2026-12-02 | JUNI026 | fix:Input
+2026-12-02 | JUNI026 | feat/workflow
+2026-12-02 | JUN | fix/Input
+2026-12-02 | JUNI026 | fix:CI
+2026-12-02 | HoYongJin | feat: 온프레미스 전환 및 복귀 경보 구성
+2026-12-02 | HoYongJin | fix: 허브 IAM 이름과 하이브리드 접두사 통일
+2026-12-02 | HoYongJin | fix: 하이브리드 운영 주소를 로컬 입력으로 분리
+2026-12-02 | JUNI026 | feat/plan-ci-iam
+2026-12-02 | JUNI026 | chore/module/ci
+2026-12-02 | JUNI026 | fix/Syntax
+2026-12-02 | JUNI026 | feat/shared CI
+2026-12-02 | MyungSu-2 | feat: dns 루트 작성
+2026-12-02 | HoYongJin | docs: CloudWatch SNS 모듈 목록 추가
+2026-12-02 | HoYongJin | feat: 하이브리드 루트에 ALB와 WireGuard 입력 연결
+2026-12-02 | HoYongJin | feat: 하이브리드 ALB 리스너와 대상 그룹 구성
+2026-12-02 | MyungSu-2 | feat: failover-dns 모듈 작성
+2026-12-02 | devops-proj-dev | feat: add prod network infrastructure
+2026-12-02 | MyungSu-2 | fix: description 수정
+2026-12-02 | JUNI026 | fix:var
+2026-12-01 | HoYongJin | docs: 하이브리드 모듈 목록 추가
+2026-12-01 | HoYongJin | fix: WireGuard 출발지를 온프레미스 NAT로 제한
+2026-12-01 | HoYongJin | feat: 하이브리드 루트에 WireGuard 허브 연결
+2026-12-01 | HoYongJin | feat: WireGuard 허브 EC2 모듈 추가
+2026-12-01 | MyungSu-2 | feat: foundation 루트 작성
+2026-12-01 | JUNI026 | feat:eso/endpoint
+2026-12-01 | MyungSu-2 | feat: ACM 모듈 작성
+2026-12-01 | JUNI026 | fix:variables
+2026-12-01 | MyungSu-2 | fix: terraform fmt 적용
+2026-12-01 | MyungSu-2 | feat: ECR 모듈 작성
+2026-12-01 | JUNI026 | feat/eks/data.tf && fix variable
+2026-12-01 | JUNI026 | fix:default
+2026-12-01 | MyungSu-2 | feat: bootstrap - 원격 State 버킷
+2026-12-01 | MyungSu-2 | chore: README 일부 수정
+2026-12-01 | JUNI026 | feat(eks): add prod EKS root configuration
+2026-12-01 | JUNI026 | feat/admin-ec2 module
+2026-12-01 | MyungSu-2 | chore: README 작성
+2026-11-27 | JUNI026 | feat/ignore

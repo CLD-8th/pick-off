@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f1">
+  <title>Pickoff · 내 예측</title>
+  <link rel="stylesheet" href="/assets/pickoff/home.css">
+  <link rel="stylesheet" href="/assets/pickoff/account-pages.css">
+  <script type="module" src="/assets/pickoff/my-predictions.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">본문 바로가기</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span>Pickoff</a>
+      <nav class="navigation" aria-label="주 메뉴">
+        <a href="/#schedule">경기</a>
+        <a href="/my-predictions" aria-current="page">내 예측</a>
+        <a href="/leaderboard">순위</a>
+      </nav>
+      <div class="account"><span class="nickname" id="prediction-member" hidden></span></div>
+    </div>
+  </header>
+  <main class="wrap page account-page" id="main">
+    <h1>내 예측</h1>
+    <section class="panel page-panel" id="member-gate" aria-label="로그인 상태">
+      <p id="gate-message" role="status">로그인 상태를 확인하는 중입니다.</p>
+      <a class="button" id="gate-login" href="/?login=required" hidden>로그인</a>
+      <button class="text-button" id="retry-member" type="button" hidden>다시 시도</button>
+    </section>
+
+    <div class="account-content" id="prediction-account" hidden>
+      <section class="panel page-panel" aria-labelledby="point-title">
+        <h2 id="point-title">내 포인트</h2>
+        <dl class="point-summary">
+          <div><dt>사용 가능</dt><dd id="available-points">—</dd></div>
+          <div><dt>미정산 투입</dt><dd id="unsettled-points">—</dd></div>
+        </dl>
+        <div class="point-grant" id="point-grant" hidden>
+          <p id="grant-eligibility" class="quiet"></p>
+          <button class="button" id="claim-points" type="button" aria-describedby="grant-eligibility" aria-disabled="true">50P 받기</button>
+        </div>
+        <p id="wallet-feedback" class="page-feedback" role="status"></p>
+        <button class="text-button" id="retry-wallet" type="button" hidden>포인트 다시 확인</button>
+      </section>
+      <section class="panel page-panel" aria-labelledby="history-title">
+        <h2 id="history-title">예측 내역</h2>
+        <ul class="paged-rows prediction-history" id="prediction-history"></ul>
+        <p class="page-feedback" id="history-feedback" role="status"></p>
+        <button class="text-button" id="more-predictions" type="button" aria-controls="prediction-history" hidden>예측 더 보기</button>
+      </section>
+    </div>
+  </main>
+  <footer class="wrap deployment-footer" aria-label="배포 정보" translate="no">
+    <dl><div><dt>APP_SITE</dt><dd><!--app-site--></dd></div>
+      <div><dt>APP_VERSION</dt><dd><!--app-version--></dd></div></dl>
+  </footer>
+</body>
+</html>

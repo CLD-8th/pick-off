@@ -1,0 +1,67 @@
+2026-12-20 | MyungSu-2 | fix: README 최신화 / HPA 최대 Pod 수 조정
+2026-12-18 | MyungSu-2 | test: HPA max 증가
+2026-12-17 | github-actions[bot] | deploy: update Pick-Off image to bd0cf54
+2026-12-17 | HoYongJin | feat(grafana): Pickoff 지표 대시보드 통합
+2026-12-17 | github-actions[bot] | deploy: update Pick-Off image to 10e7a23
+2026-12-17 | HoYongJin | fix(grafana): 로그 유입률 집계 간격 조정
+2026-12-17 | HoYongJin | fix(grafana): 로그 유입률 패널 가독성 개선
+2026-12-17 | HoYongJin | feat(grafana): 공통 Pickoff 로그 대시보드 추가
+2026-12-17 | Dohyun Kim | Clarify Pick-Off External Secrets PodMonitor name
+2026-12-17 | HoYongJin | fix(grafana): API 지표를 메서드와 경로별로 표시
+2026-12-17 | MyungSu-2 | fix: alb controller 분산
+2026-12-17 | HoYongJin | fix(eks): 운영 컨트롤러 Pod 분산 배치
+2026-12-17 | HoYongJin | fix(thanos): EKS에서 Alloy 배치 후 Thanos 기동
+2026-12-16 | HoYongJin | fix(thanos): EKS에서 Query와 Store Gateway 분산 배치
+2026-12-16 | Dohyun Kim | Add on-prem Pick-Off API Grafana dashboard
+2026-12-16 | Dohyun Kim | Add on-prem ExternalSecret monitoring
+2026-12-16 | github-actions[bot] | deploy: update Pick-Off image to cf42e17
+2026-12-16 | HoYongJin | chore(thanos): 지표 보관 기간을 14일로 조정
+2026-12-16 | Dohyun Kim | Add Pick-Off API Grafana dashboard
+2026-12-16 | HoYongJin | docs: 관측 스택 배포 및 검증 절차 정리
+2026-12-16 | HoYongJin | feat(alloy): 워커별 앱과 노드 로그 수집 구성
+2026-12-16 | MyungSu-2 | fix: Karpenter 생성 노드 이름 태그 추가
+2026-12-16 | HoYongJin | feat(monitoring): Thanos Sidecar와 Grafana 데이터소스 연결
+2026-12-16 | MyungSu-2 | feat: Karpenter 적용
+2026-12-16 | HoYongJin | feat(thanos): 지표 저장 및 조회 서비스 구성
+2026-12-16 | HoYongJin | feat(loki): 환경별 로그 저장소와 Loki 배포 구성
+2026-12-15 | github-actions[bot] | deploy: update Pick-Off image to 135b510
+2026-12-15 | Dohyun Kim | Update Pick-Off monitoring rules
+2026-12-14 | MyungSu-2 | feat: PDB / Pod 분산 배치 적용
+2026-12-14 | github-actions[bot] | deploy: update Pick-Off image to 7a01239
+2026-12-14 | github-actions[bot] | deploy: update Pick-Off image to 75e91a7
+2026-12-14 | github-actions[bot] | deploy: update Pick-Off image to 1372d09
+2026-12-11 | github-actions[bot] | deploy: update Pick-Off image to 0a4c99a
+2026-12-11 | github-actions[bot] | deploy: update Pick-Off image to 28e83b9
+2026-12-10 | HoYongJin | chore: EKS의 HTTP 히스토그램 설정을 앱으로 이관
+2026-12-10 | HoYongJin | fix: 온프레미스 Pod 종료 유예를 60초로 연장
+2026-12-10 | MyungSu-2 | fix: README 수정 - 온프레미스 구조 반영
+2026-12-10 | MyungSu-2 | fix: 온프레미스 최종 수정
+2026-12-10 | HoYongJin | feat(onprem): Prometheus 로컬 저장소 구성
+2026-12-10 | JUNI026 | fix: 값 변경 및 삭제
+2026-12-10 | MyungSu-2 | fix: 앱 초기 이미지 설정 및 Slack Secret 이름 수정
+2026-12-10 | JUNI026 | fix:오타 수정
+2026-12-10 | MyungSu-2 | fix: Secrets Manager 이름 변경 반영
+2026-12-10 | JUNI026 | feat: Cluster-Onpremise 추가
+2026-12-10 | JUNI026 | feat: Cluster-Onpremise 추가
+2026-12-10 | JUNI026 | feat: 모니터링
+2026-12-10 | HoYongJin | chore: EKS 웹 Pod의 AZ 분산 제약 제거
+2026-12-09 | JUNI026 | feat:apps/pickoff/overlays/onpremise
+2026-12-09 | HoYongJin | fix: EKS 웹 Pod의 AZ 분산 배치 지정
+2026-12-09 | HoYongJin | fix: Prometheus 인증과 HTTP 지연 히스토그램 설정
+2026-12-09 | HoYongJin | feat: EKS 빅매치 워커 설정 연결
+2026-12-09 | HoYongJin | feat: EKS 이관 Job과 릴리스 동기화 순서 추가
+2026-12-09 | HoYongJin | chore: 공통 RDS JDBC URL의 호스트명 검증 옵션 제거
+2026-12-09 | MyungSu-2 | fix: README 수정 - 앱 AWS 자격 증명 삭제
+2026-12-09 | MyungSu-2 | fix: README 갱신
+2026-12-09 | MyungSu-2 | fix: 각 Application에 retry 추가
+2026-12-09 | MyungSu-2 | feat: argocd-cm-patch 추가
+2026-12-09 | MyungSu-2 | feat: Application 작성 / App of Apps 적용
+2026-12-09 | MyungSu-2 | feat: platform/eks 작성 - 클러스터 리소스 / 설정 값
+2026-12-09 | MyungSu-2 | feat: EKS 모니터링 Manifest 작성
+2026-12-08 | MyungSu-2 | fix: components/aws-data/configmap DB_JDBC_URL 수정
+2026-12-08 | MyungSu-2 | fix: README 수정 / 클러스터 정리 절차 추가
+2026-12-08 | MyungSu-2 | feat: overlays/eks 작성
+2026-12-08 | MyungSu-2 | feat: 앱 환경 변수 반영 / 추가 및 수정
+2026-12-08 | MyungSu-2 | feat: components/aws-data 작성
+2026-12-08 | MyungSu-2 | feat: apps/pickoff/base 작성
+2026-12-07 | MyungSu-2 | chore: Add .gitignore, README, .gitattributes

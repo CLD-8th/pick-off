@@ -1,0 +1,38 @@
+# kustomization.yaml
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: pickoff
+
+resources:
+  # 공통 애플리케이션 설정
+  - ../../base
+
+  # 온프레미스 전용 NodePort Service
+  - service-onprem.yaml
+
+  # ECR 이미지 다운로드 인증 (토큰 생성기 + dockerconfigjson Secret)
+  - ecr-authorization-token.yaml
+  - externalsecret-ecr.yaml
+
+  # Slack Webhook 인증 정보
+  - externalsecret-slack.yaml
+
+  # 모니터링 및 경보 설정
+  - servicemonitor.yaml
+  - external-secrets-podmonitor.yaml
+  - prometheusrule.yaml
+  - ../../base/dashboards
+  - alertmanagerconfig.yaml
+
+
+components:
+  # RDS · Valkey · Secrets Manager 연결 구성
+  - ../../components/aws-data
+
+# 기존 Deployment 수정
+patches:
+  - path: deployment-onprem.yaml
+    target:
+      kind: Deployment
+      name: pickoff-app

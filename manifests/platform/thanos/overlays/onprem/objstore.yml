@@ -1,0 +1,12 @@
+type: S3
+prefix: metrics
+config:
+  bucket: <s3_bucket>
+  endpoint: 192.168.56.1:8333
+  region: us-east-1
+  insecure: false
+  aws_sdk_auth: true
+  bucket_lookup_type: path
+  http_config:
+    tls_config:
+      ca_file: /etc/thanos/objstore/ca.crt

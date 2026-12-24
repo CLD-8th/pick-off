@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths: ['src/main/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Gradle test and bootJar
+    runs-on: [self-hosted, linux, team02]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21.0.13.1+2'
+          cache: gradle
+          cache-dependency-path: |
+            build.gradle
+            settings.gradle
+            gradle.lockfile
+            gradle/wrapper/gradle-wrapper.properties
+
+      - name: Run app tests with isolated MySQL and Valkey and build the executable JAR
+        run: ./gradlew --no-daemon clean test mysqlIntegrationTest bootJar
+
+      - name: Upload Gradle test reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: Test-report
+          path: |
+            build/reports/tests/test
+            build/reports/tests/mysqlIntegrationTest
+
+  image:
+    name: Docker image build
+    if: ${{ github.event_name == 'pull_request' && github.base_ref == 'main' }}
+    runs-on: [self-hosted, linux, team02]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Validate Docker image build
+        if: hashFiles('Dockerfile') != ''
+        run: docker build --tag "pickoff-app:${GITHUB_SHA}" .

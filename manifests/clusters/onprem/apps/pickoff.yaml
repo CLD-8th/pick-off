@@ -1,0 +1,45 @@
+# pickoff.yaml
+
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: pickoff
+  namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: apps
+  annotations:
+    # 위 CRD(ESO · Prometheus Operator)와 Secret 저장소가 준비된 뒤 배포
+    argocd.argoproj.io/sync-wave: "4"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: git@github.com:<github_org>/project3-team02-pickoff-manifests.git
+    targetRevision: main
+    path: apps/pickoff/overlays/onprem
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: pickoff
+  # Reloader(annotations 전략)가 재배포 시 Pod 템플릿에 추가하는 어노테이션은 Git과의 비교에서 제외
+  ignoreDifferences:
+    - group: apps
+      kind: Deployment
+      name: pickoff-app
+      jsonPointers:
+        - /spec/template/metadata/annotations/reloader.stakater.com~1last-reloaded-from
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    # 일시적 실패(Webhook · CRD 준비 전 등) 후 자동 재시도 - 실습과 같은 제한
+    retry:
+      limit: 5
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 3m
+    syncOptions:
+      - CreateNamespace=true
+      # 동기화할 때도 ignoreDifferences 필드를 덮어쓰지 않음 (Reloader 어노테이션 유지)
+      - RespectIgnoreDifferences=true

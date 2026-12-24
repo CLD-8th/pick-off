@@ -1,0 +1,241 @@
+2026-12-18 | HoYongJin | test: k6 공개 API 타임아웃을 20초로 조정
+2026-12-18 | HoYongJin | test: k6 실시간 부하 VU 용량 확대
+2026-12-18 | HoYongJin | test: k6 목표 RPS 상한을 100만으로 확대
+2026-12-18 | HoYongJin | test: Pickoff k6 로컬 부하 제어 화면 추가
+2026-12-17 | HoYongJin | test: Pickoff k6 실시간 요청 시작률 제어
+2026-12-17 | HoYongJin | test: Pickoff k6 실시간 RPS 상한 확대
+2026-12-17 | HoYongJin | test: Pickoff k6 실행 중 RPS 제어 추가
+2026-12-17 | HoYongJin | test: Pickoff 공개 ALB용 k6 부하 시험 추가
+2026-12-17 | HoYongJin | fix(match): 중복 경기 조회의 DB 경합 완화
+2026-12-17 | HoYongJin | fix(worker): 정산 조회의 DB 연결 경합 완화
+2026-12-16 | HoYongJin | chore(runtime): 화면 HTML·CSS·JavaScript에 gzip 응답 압축 적용
+2026-12-16 | HoYongJin | fix(web): 팀 로고 요청 제한과 503 재시도
+2026-12-16 | HoYongJin | feat(match): NHL 팀 로고 수집 및 표시 추가
+2026-12-16 | HoYongJin | chore(points): 포인트 지원 기본 활성화
+2026-12-15 | HoYongJin | refactor(feed): StatPal 응답을 수신 스트림에서 파싱
+2026-12-14 | HoYongJin | fix(ops): 빅매치 수동 시각 유지와 경기 ID 자동 입력
+2026-12-14 | HoYongJin | feat: NHL 승부 예측과 자동 정산 추가
+2026-12-14 | HoYongJin | feat(ops): 빅매치 경기 선택과 예약 시간 자동 입력 추가
+2026-12-14 | HoYongJin | feat(ops): 빅매치 최소 예약 시간을 5분으로 조정
+2026-12-14 | HoYongJin | fix: 내 예측과 보류 검토에 경기 대진 표시
+2026-12-14 | JUNI026 | fix: Dockerfile
+2026-12-14 | JUNI026 | feat: 수동검사
+2026-12-14 | JUNI026 | CI: Trivy 적용 체크
+2026-12-14 | HoYongJin | feat: 접수 대기 필터와 경기 더 보기 추가
+2026-12-14 | HoYongJin | feat: 내 예측과 순위 전용 페이지 추가
+2026-12-14 | HoYongJin | feat: 저잔액 회원의 50P 지급과 거래 검증 추가
+2026-12-14 | HoYongJin | feat: V17 포인트 지급 원장 유형과 이관 검증 추가
+2026-12-11 | HoYongJin | test: DB 동시 대여 검증의 연결 준비 안정화
+2026-12-11 | HoYongJin | test: 빅매치 리더보드 세션 통합 및 종료 JVM 기동 절감
+2026-12-11 | HoYongJin | test: Flyway 이관 검증의 JAR 기동과 컨테이너 중복 제거
+2026-12-11 | HoYongJin | ci: 앱 소스 변경에만 CI와 배포 실행
+2026-12-11 | HoYongJin | test(feed): NBA·NFL 일정 수집 테스트의 시간 경계 보완
+2026-12-11 | JUNI026 | fix: Trivy 임시 저장 경로 변경으로 용량 부족 문제 해결
+2026-12-11 | HoYongJin | update README.md
+2026-12-11 | HoYongJin | cd: 배포 전 CI 재실행 제거
+2026-12-11 | HoYongJin | docs: README에 실행 준비와 의존성 안내 정리
+2026-12-11 | HoYongJin | ci: 테스트와 이미지 빌드 제한을 30분으로 연장
+2026-12-10 | HoYongJin | test(ops): 운영 경로를 API 계약 목록과 대조
+2026-12-10 | HoYongJin | feat(web): 종목별 일정과 프리뷰·빅매치 예약 내역 표시
+2026-12-10 | HoYongJin | feat(ops): 운영자용 빅매치 예약 목록 조회
+2026-12-10 | HoYongJin | fix(feed): NFL 32개 팀의 로고 수집 지원
+2026-12-10 | HoYongJin | commit
+2026-12-10 | HoYongJin | fix(match): NBA 팀 로고 수집 연결
+2026-12-10 | HoYongJin | fix(feed): 일정 수집 지연과 NFL 미정 대진 처리 수정
+2026-12-10 | HoYongJin | docs: NBA·NFL 운영 기준과 순차 배포 절차 안내
+2026-12-10 | HoYongJin | feat(web): NBA·NFL 예측과 무승부 반환 영수증 표시
+2026-12-10 | HoYongJin | feat(prediction): 연장 포함 승패 정산과 NFL 무승부 원금 반환
+2026-12-10 | HoYongJin | feat(feed): NBA·NFL 일정·배당 수집과 종료 재확인 연결
+2026-12-10 | HoYongJin | feat(match): NBA·NFL 리그와 연장 포함 승패 기준 추가
+2026-12-10 | HoYongJin | test: 쓰기 준비 기한 시험의 경쟁 조건 제거
+2026-12-10 | HoYongJin | test: MySQL 이관 시험의 반복 기동 줄이기
+2026-12-10 | HoYongJin | perf: 데스크톱 경기장 이미지 전송량 절감
+2026-12-10 | HoYongJin | feat: 운영자 전용 화면과 업무 API 연동
+2026-12-10 | HoYongJin | fix: 세션 만료 시 홈의 회원 상태 초기화
+2026-12-10 | HoYongJin | test: Ubuntu Chrome 회귀 시험 실행 안정화
+2026-12-10 | HoYongJin | cd: 앱 배포를 팀 러너로 전환
+2026-12-10 | HoYongJin | ci: 앱 테스트와 이미지 빌드를 팀 러너로 전환
+2026-12-10 | HoYongJin | ci: 매니페스트 반영 전 앱 main HEAD 확인
+2026-12-10 | HoYongJin | test: 백엔드 HTTP 성능 비교 시험 추가
+2026-12-10 | HoYongJin | refactor: StatPal 수집 슬롯 계산 통합
+2026-12-10 | HoYongJin | perf: 첫 회차 예측의 이전 회차 조회 생략
+2026-12-10 | HoYongJin | perf: 공개 경기 목록의 캐시 누락 리그를 일괄 조회
+2026-12-10 | HoYongJin | fix: 팀 엠블럼 재시도 시각을 Retry-After에 맞춤
+2026-12-09 | HoYongJin | ci: 매니페스트 배포 키 참조 수정
+2026-12-09 | HoYongJin | docs: 관리자 권한 변경과 시점 복원 절차 정리
+2026-12-09 | HoYongJin | refactor: 회원별 관리자 권한으로 운영 API 인가 전환
+2026-12-09 | HoYongJin | docs: 백엔드 검토 문서의 Git 추적 해제
+2026-12-09 | HoYongJin | test: 중복 백엔드 테스트 정리
+2026-12-09 | HoYongJin | test: 원장 경계값 시험의 자동 증가 상태 복구
+2026-12-09 | HoYongJin | test: 격리 HTTPS 회원 동선과 마감 경계 검증
+2026-12-09 | HoYongJin | fix: Jackson 2.x 런타임 의존성 보안 패치
+2026-12-09 | HoYongJin | perf: 모바일 대표 이미지와 초기 화면 전송 최적화
+2026-12-09 | HoYongJin | fix: 홈 페이지 렌더링을 서빙 구성으로 이동
+2026-12-09 | HoYongJin | feat: 개발 배포에서 구글 로그인 선택 설정
+2026-12-09 | HoYongJin | fix: 경기 조회와 예측 영수증의 브라우저 동작 개선
+2026-12-09 | HoYongJin | ci: 매니페스트 저장소 변수 참조 수정
+2026-12-09 | HoYongJin | fix: StatPal 시즌 일정 6초 제한과 재시도 조정
+2026-12-09 | HoYongJin | fix: StatPal 시즌 일정 응답 gzip 지원
+2026-12-09 | HoYongJin | ci: 앱 테스트를 CI 워크플로로 통합
+2026-12-09 | JUNI026 | ci: update Pick-Off image tag and app version
+2026-12-09 | JUNI026 | deploy: update Pick-Off image tag and app version to
+2026-12-09 | HoYongJin | refactor: 홈 일정과 HTTP 요청 분리
+2026-12-09 | HoYongJin | docs: 백엔드 리팩토링과 이미지 검증 기록
+2026-12-09 | HoYongJin | test: 중복 HTTP 계약 검사 정리
+2026-12-09 | HoYongJin | fix: 공개 조회의 MySQL 응답 대기 제한
+2026-12-09 | HoYongJin | refactor: 경기 처리와 회차 판정 의존성 정리
+2026-12-08 | HoYongJin | docs: 로컬 환경 변수 예제 정리
+2026-12-08 | HoYongJin | ci: main 배포 전에 앱 검증 실행
+2026-12-08 | HoYongJin | fix: 빅매치 예약 시각의 UTC 저장 범위 검증
+2026-12-08 | HoYongJin | fix: JSON 입력의 인증 오류 응답 보존
+2026-12-08 | HoYongJin | fix: 경기 탐색과 로그인 오류 복구 개선
+2026-12-08 | JUNI026 | feat: Trivy 추가
+2026-12-08 | HoYongJin | feat: 로그인 기간 선택과 사용자 API 연결
+2026-12-08 | HoYongJin | fix: 경기 일정 탐색과 예측 사용 흐름 개선
+2026-12-08 | HoYongJin | feat: 경기 카드에 순위 맞대결 선발 프리뷰 표시
+2026-12-08 | HoYongJin | feat: 경기 상세와 예측을 오른쪽 카드에 표시
+2026-12-08 | HoYongJin | feat: 홈 경기 일정에 기간과 날짜 선택 추가
+2026-12-08 | HoYongJin | test: 경기 일정 기간 API의 구조 검증
+2026-12-08 | HoYongJin | feat: 경기 일정 기간 조회 추가
+2026-12-08 | HoYongJin | feat: Pickoff 메인 화면과 정적 파일 제공
+2026-12-08 | JUNI026 | chore/update-directory
+2026-12-08 | HoYongJin | feat: 경기 목록에 접수 상태와 스코어 추가
+2026-12-08 | HoYongJin | feat: StatPal 팀 엠블럼 자동 수집과 조회
+2026-12-08 | HoYongJin | fix: StatPal 중복 비활성 일정 단계 처리
+2026-12-08 | HoYongJin | fix: 예측 요청의 중복 JSON 필드 거절
+2026-12-07 | HoYongJin | feat: 앱 컨테이너 이미지 빌드 추가
+2026-12-07 | HoYongJin | docs: 구현 완료된 앱 기능을 README에 반영
+2026-12-07 | HoYongJin | fix: 종결된 운영 리뷰의 보류 시각 보존
+2026-12-07 | HoYongJin | fix: 수동 종료 저장과 계측 의존성 계약 보존
+2026-12-07 | HoYongJin | fix: 운영 판정 경계와 재확인 검증 보강
+2026-12-07 | HoYongJin | feat: 승인된 운영자 정책 시점 복원
+2026-12-07 | HoYongJin | feat: 예측 접수와 공개 경기 조회 지표 계측
+2026-12-07 | HoYongJin | feat: 운영 대진 유지·분리·교체 판정
+2026-12-07 | HoYongJin | feat: 수동 일정·결과와 운영 환불 처리
+2026-12-07 | JUNI026 | fix:deployment.yml
+2026-12-07 | JUNI026 | fix:ci-yml
+2026-12-07 | JUNI026 | fix:ci-yml
+2026-12-07 | JUNI026 | fix:오류 수정
+2026-12-07 | HoYongJin | fix: 닉네임과 OIDC 주체의 문자 범위 검증
+2026-12-07 | HoYongJin | fix: 공통 API 오류 응답에 INTERNAL_ERROR 추가
+2026-12-07 | HoYongJin | feat: 세션 회원의 프로필·지갑·원장 API 구현
+2026-12-07 | JUNI026 | feat: CI/CD
+2026-12-07 | HoYongJin | feat: Google·Kakao OIDC 로그인과 브라우저 세션 연결
+2026-12-07 | HoYongJin | feat: OIDC 회원 가입과 최초 포인트 지급 연결
+2026-12-07 | HoYongJin | test: 예측 공개와 영수증 보류 경계 검증
+2026-12-07 | HoYongJin | feat: 지갑과 포인트 원장 거래 구현
+2026-12-07 | HoYongJin | fix: 정각 일정 식별과 재편성 예약 경계 보완
+2026-12-07 | HoYongJin | feat: 대회·경기 공개 조회와 Valkey 캐시 구현
+2026-12-07 | HoYongJin | feat: 수동 배당 게시와 마감 경계 처리
+2026-12-07 | HoYongJin | feat: StatPal 정각 일정 대진 식별과 등록 구현
+2026-12-07 | HoYongJin | feat: 수동 경기 등록과 최초 명령 영수증 저장
+2026-12-07 | HoYongJin | feat: 회차별 예측 정산과 반환 거래 구현
+2026-12-07 | HoYongJin | feat: 공개 순위 API와 Valkey 캐시 연결
+2026-12-07 | HoYongJin | feat: 예측 접수와 포인트 차감 거래 연결
+2026-12-07 | HoYongJin | feat: 수동 경기 요청 검증과 상태 조회 구현
+2026-12-07 | HoYongJin | feat: 경기 재편성과 회차 봉인 처리
+2026-12-07 | HoYongJin | feat: 회차별 예측 저장과 공개·개인 조회 구현
+2026-12-07 | HoYongJin | feat: 운영자 공식 결과 재조회 예약 연결
+2026-12-07 | HoYongJin | feat: 경기 접수 게이트와 회차 봉인본 조회 연결
+2026-12-07 | HoYongJin | feat: 운영 보류와 대진 리뷰 조회 구현
+2026-12-07 | HoYongJin | feat: 공유 writer에서 공개 순위 스냅샷 조회
+2026-12-07 | HoYongJin | feat: 예측 요청 검증과 HTTP 응답 연결
+2026-12-07 | HoYongJin | docs: 빅매치 반영 대기와 Feed DB 이관 절차 기록
+2026-12-07 | HoYongJin | feat: V13 선적용 DB에서 V12.1 이관 자동 보충
+2026-12-07 | HoYongJin | fix: 빅매치 예약 커밋 뒤 반영 확인 기한 분리
+2026-12-07 | JUNI026 | chore:idea
+2026-12-07 | JUNI026 | chore: .gitignore에 .ãidea/추가
+2026-12-07 | HoYongJin | feat: 빅매치 예약을 DynamoDB에 반영하고 경계 일정 등록
+2026-12-07 | HoYongJin | feat: 운영자 명단 개정 적용과 권한 확인 구현
+2026-12-07 | HoYongJin | fix: Valkey 회원 세션과 Origin·CSRF 검증 구현
+2026-12-06 | HoYongJin | docs: 기존 경기의 수집과 정산 복구 범위 명시
+2026-12-06 | HoYongJin | fix: 공식 연기 편성의 원 요청 시각 보존과 동시 보류 복구 검증
+2026-12-06 | HoYongJin | fix: 상세 재게시와 운영 재조회 및 미정산 복구 경계 검증
+2026-12-06 | HoYongJin | feat(feed): 기한이 지난 보류 회차를 writer에서 복구한다
+2026-12-06 | HoYongJin | feat(feed): 라이브 슬롯과 공식 상세로 경기 결과를 확인한다
+2026-12-06 | HoYongJin | feat: 기존 경기의 프리뷰와 배당 수집·게시 및 선발 복구 구현
+2026-12-06 | HoYongJin | feat: 정각 시즌 일정 워커와 MySQL 보류 회차 재예약 연결
+2026-12-06 | HoYongJin | feat: Valkey로 StatPal 시즌 일정 공유와 재시도 제어
+2026-12-06 | HoYongJin | feat: StatPal 현재 시즌 일정 GET과 응답 검증 구현
+2026-12-05 | HoYongJin | fix: 목록이 누락된 일정과 상충하는 수집 근거의 반영 차단
+2026-12-05 | HoYongJin | docs: README에 빅매치 인프라 문서 위치 안내
+2026-12-05 | HoYongJin | feat: 앱의 빅매치 예약을 EventBridge Scheduler에 자동 등록
+2026-12-05 | HoYongJin | fix: 정각 보류 회차와 프리뷰 단계 및 원천 경기 번호 대조
+2026-12-05 | HoYongJin | fix: 회원 요청의 공개 출처와 세션 CSRF 검증
+2026-12-04 | HoYongJin | docs: 앱 실행과 테스트 안내 추가
+2026-12-04 | HoYongJin | feat: 운영자 빅매치 예약 API 계약 추가
+2026-12-04 | HoYongJin | chore: 배포 환경에 맞춰 Valkey 접속 설정 정리
+2026-12-02 | HoYongJin | fix: 정산 지표 쿼리의 시간 제한을 MySQL 서버에서 적용
+2026-12-02 | HoYongJin | feat: 실행 버전을 구조화 로그의 appVersion에 기록
+2026-12-02 | HoYongJin | feat: 워커 실행 수와 1분 정산 대기 지표를 노출
+2026-12-02 | HoYongJin | fix: 수집 조회 지연과 5분 정산·보류 복구 일정을 분리
+2026-12-02 | HoYongJin | test: 실제 SIGTERM에서 새 정산 차단과 진행 거래 완료를 검증
+2026-12-02 | HoYongJin | fix: 수집 인수 진입점에서 보류 기한도 한 번 검사
+2026-12-02 | HoYongJin | fix: 반복 조회로 미실행 대회 일정이 계속 밀리는 문제 수정
+2026-12-02 | HoYongJin | feat: 커밋 후 정산을 건별로 실행하고 미정산 후보를 다시 순회
+2026-12-02 | HoYongJin | feat: 현재 수집 슬롯을 두 실행기에 배분하고 기한 보류를 별도로 조회
+2026-12-02 | HoYongJin | feat: 준비된 serve에서만 워커를 기동하고 종료 제출을 차단
+2026-12-02 | HoYongJin | test: 실행 JAR에서 정책 파일 오류와 복원 보류 종료를 검증
+2026-12-02 | HoYongJin | feat: 운영자 정책 파일을 검증하고 일반 적용 결과를 처리
+2026-12-02 | HoYongJin | feat: 준비된 Pod의 쓰기 점검에 요청 합류와 3초 기한 적용
+2026-12-02 | HoYongJin | feat: writer 커밋 후 Valkey 쓰기와 읽기를 검증하는 점검 구현
+2026-12-02 | HoYongJin | feat: 관리 포트의 쓰기 점검과 지표에 Bearer 인가 적용
+2026-12-01 | HoYongJin | feat: 회원 요청의 DB 시간 예산과 롤백 확인 후 잠금 재시도 적용
+2026-12-01 | HoYongJin | feat: Serve의 단일 writer 풀에 역할별 연결 대여 한도 적용
+2026-12-01 | HoYongJin | feat: Serve 기동 검사를 두 포트의 readiness와 자동 복구에 연결
+2026-12-01 | HoYongJin | test: V7부터 V10까지 대표 데이터의 앱 JAR 이관 검증
+2026-12-01 | HoYongJin | feat: 이관 후 V11 스키마와 초기 대회 규칙 검증
+2026-12-01 | HoYongJin | feat: V1부터 V11까지 출시용 Flyway 스키마와 데이터 이관 추가
+2026-12-01 | HoYongJin | fix: MySQL 이관 시험이 이전 Gradle 결과를 재사용하지 않도록 수정
+2026-12-01 | HoYongJin | ci: 앱 PR에서 MySQL 이관 검증 자동 실행
+2026-12-01 | HoYongJin | feat: Flyway 이관 실행부와 격리 MySQL 검증 구현
+2026-12-01 | HoYongJin | chore: 로컬 환경 변수 예제 추가
+2026-12-01 | HoYongJin | 구현 TODO의 잠금 대상과 기동·연결 예산 검증 기준 정리
+2026-12-01 | HoYongJin | 회차 판정 커밋 후 정산 워커에 회차 키 전달
+2026-12-01 | HoYongJin | 수동 경기 요청의 JSON Schema를 DTO 값 제약과 일치시킴
+2026-12-01 | HoYongJin | 수집 인증 차단과 로그인 state 소비의 Valkey 계약 명시
+2026-12-01 | HoYongJin | 수동 경기 명령 재전송과 점수 없는 종료 관측 계약 보완
+2026-12-01 | HoYongJin | feat: 수동 경기 운영과 5분 전 마감 계약 추가
+2026-12-01 | HoYongJin | docs: 실행 모드와 워커 TODO 보강
+2026-12-01 | HoYongJin | docs: 공개 순위 TODO 보강
+2026-12-01 | HoYongJin | docs: 운영 판정 TODO 보강
+2026-12-01 | HoYongJin | docs: StatPal 수집 TODO 보강
+2026-12-01 | HoYongJin | docs: 예측과 정산 TODO 보강
+2026-12-01 | HoYongJin | docs: 회원과 인증 TODO 보강
+2026-12-01 | HoYongJin | docs: 지갑과 원장 TODO 보강
+2026-12-01 | HoYongJin | docs: 경기와 접수 회차 TODO 보강
+2026-12-01 | HoYongJin | docs: 공통 오류 처리 TODO 정리
+2026-12-01 | HoYongJin | fix: DB 풀 상한 바인딩과 기동 시 연결 예산 검증
+2026-12-01 | HoYongJin | fix: serve 모드에서 DB 풀과 HTTP 실행 예산 바인딩
+2026-12-01 | HoYongJin | refactor: 수집 근거와 외부 팀 식별 및 일정 반영 계약 구분
+2026-12-01 | HoYongJin | refactor: 회차 접수 시작 시각을 일정 변경 뒤에도 보존하는 계약 추가
+2026-11-30 | HoYongJin | refactor: 경기·순위 캐시와 세대별 저장소 계약 연결
+2026-11-30 | HoYongJin | refactor: 투입액과 지급액 계약을 가용 잔액 기준으로 확장
+2026-11-30 | HoYongJin | chore: 로컬 Java 컴파일 산출물 제외
+2026-11-29 | HoYongJin | ci: PR에서 앱 테스트와 실행 JAR 빌드 검증
+2026-11-29 | HoYongJin | fix: 개인 영수증 상세에 해당 회차의 마감 배당과 프리뷰 제공 계약 추가
+2026-11-29 | HoYongJin | fix: 라이브 중복과 정규시간 점수 충돌의 입력·결과 구분
+2026-11-29 | HoYongJin | fix: 프리뷰와 배당 게시에 원래 킥오프 예약 전달
+2026-11-29 | HoYongJin | fix: 일정 팀 표시명과 순위 조회용 대회 단계 보존
+2026-11-29 | HoYongJin | fix: 생성 OpenAPI의 JSON 입력 타입과 응답 필수·null 계약 수정
+2026-11-29 | HoYongJin | test: 업무 API 21개의 MVC 매핑과 생성된 OpenAPI 계약 검증
+2026-11-29 | HoYongJin | fix: OpenAPI 공통 오류와 인증 헤더의 타입·필수 여부 명시
+2026-11-29 | HoYongJin | feat: 공개 순위 조회 골격과 익명 GET 보안 경로 추가
+2026-11-29 | HoYongJin | test: 업무 API 20개와 워커·관리 경로의 실행 구성 검증
+2026-11-29 | HoYongJin | fix: 운영 판정 사유의 500자 제한을 DB 문자 수와 일치
+2026-11-29 | HoYongJin | feat: 수집 중단 시 보류 기한 복구와 경기별 게시 시각 구분
+2026-11-29 | HoYongJin | feat: 수집·정산 워커와 실행 모드·관리 포트 연결
+2026-11-29 | HoYongJin | feat: 운영자 권한과 보류 조회·판정 API 스켈레톤 추가
+2026-11-29 | HoYongJin | feat: StatPal 공유 수집과 경기별 관측 게시 스켈레톤 추가
+2026-11-29 | HoYongJin | test: 회원과 예측의 HTTP·거래·응답 계약 검증
+2026-11-29 | HoYongJin | feat: 회차별 예측 정산과 환불 스켈레톤 추가
+2026-11-29 | HoYongJin | feat: 예측 접수와 영수증 조회 스켈레톤 추가
+2026-11-29 | HoYongJin | feat: 회원 인증과 프로필 API 스켈레톤 추가
+2026-11-29 | HoYongJin | test: 경기·지갑의 MVC 매핑과 거래 경계·응답 타입 검증
+2026-11-29 | HoYongJin | feat: 지갑·원장 조회와 포인트 차감·반환 스켈레톤 추가
+2026-11-29 | HoYongJin | feat: 경기 조회·접수 판정·마감 스켈레톤 추가
+2026-11-29 | HoYongJin | feat: 세션 인증 주체와 공통 HTTP 응답·오류 타입 정의
+2026-11-29 | HoYongJin | test: 공통 타입의 범위와 회차 식별 검증
+2026-11-29 | HoYongJin | feat: 회원·경기·예측 ID와 회차 키 정의
+2026-11-29 | HoYongJin | chore: Gradle 빌드와 의존성 잠금 설정
+2026-11-29 | HoYongJin | chore: app 저장소 기준 커밋 생성

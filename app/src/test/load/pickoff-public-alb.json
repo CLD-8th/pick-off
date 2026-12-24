@@ -1,0 +1,23 @@
+{
+  "fixtureDate": null,
+  "apiWeights": {
+    "fixtures": 55,
+    "fixtureDetail": 30,
+    "leagues": 10,
+    "leaderboard": 5
+  },
+  "startRps": 5,
+  "stages": [
+    { "duration": "1m", "rps": 5 },
+    { "duration": "1m", "rps": 10 },
+    { "duration": "2m", "rps": 10 },
+    { "duration": "1m", "rps": 20 },
+    { "duration": "3m", "rps": 20 },
+    { "duration": "1m", "rps": 0 }
+  ],
+  "preAllocatedVUs": 20,
+  "maxVUs": 40,
+  "livePreAllocatedVUs": 600,
+  "liveMaxVUs": 1200,
+  "maxFailedRate": 0.05
+}

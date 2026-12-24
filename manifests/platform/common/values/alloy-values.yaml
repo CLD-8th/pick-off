@@ -1,0 +1,155 @@
+crds:
+  create: false
+configReloader:
+  enabled: false
+service:
+  enabled: false
+
+rbac:
+  namespaces: [pickoff]
+  rules:
+    - apiGroups: [""]
+      resources: [pods]
+      verbs: [get, list, watch]
+    - apiGroups: [""]
+      resources: [pods/log]
+      verbs: [get]
+
+controller:
+  type: daemonset
+  nodeSelector:
+    kubernetes.io/os: linux
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+          - matchExpressions:
+              - key: node-role.kubernetes.io/control-plane
+                operator: DoesNotExist
+              - key: eks.amazonaws.com/compute-type
+                operator: NotIn
+                values: [fargate]
+  volumes:
+    extra:
+      - name: journal
+        hostPath:
+          path: /var/log/journal
+          type: Directory
+      - name: alloy-state
+        hostPath:
+          path: /var/lib/alloy
+          type: DirectoryOrCreate
+
+alloy:
+  # v1.23에서 loki.write의 전송 WAL에 필요한 수준
+  stabilityLevel: experimental
+  storagePath: /var/lib/alloy
+  mounts:
+    extra:
+      - name: journal
+        mountPath: /var/log/journal
+        readOnly: true
+      - name: alloy-state
+        mountPath: /var/lib/alloy
+  # root 소유 journal을 읽고 워커의 상태 디렉터리에 커서와 WAL을 쓴다.
+  securityContext:
+    runAsUser: 0
+    runAsGroup: 0
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    capabilities:
+      drop: [ALL]
+    seccompProfile:
+      type: RuntimeDefault
+  resources:
+    requests:
+      cpu: 25m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
+  configMap:
+    content: |
+      discovery.kubernetes "pickoff" {
+        role = "pod"
+        namespaces {
+          names = ["pickoff"]
+        }
+        selectors {
+          role  = "pod"
+          label = "app.kubernetes.io/name=pickoff-app"
+          field = "spec.nodeName=" + sys.env("K8S_NODE_NAME")
+        }
+      }
+
+      discovery.relabel "app" {
+        targets = discovery.kubernetes.pickoff.targets
+        rule {
+          source_labels = ["__meta_kubernetes_pod_container_name"]
+          regex         = "app"
+          action        = "keep"
+        }
+        rule {
+          source_labels = ["__meta_kubernetes_namespace"]
+          target_label  = "namespace"
+        }
+        rule {
+          source_labels = ["__meta_kubernetes_pod_name"]
+          target_label  = "pod"
+        }
+        rule {
+          source_labels = ["__meta_kubernetes_pod_container_name"]
+          target_label  = "container"
+        }
+        rule {
+          source_labels = ["__meta_kubernetes_pod_node_name"]
+          target_label  = "node"
+        }
+        rule {
+          target_label = "source"
+          replacement  = "app"
+        }
+      }
+
+      loki.source.kubernetes "pickoff" {
+        targets    = discovery.relabel.app.output
+        forward_to = [loki.write.local.receiver]
+      }
+
+      loki.relabel "worker_filters" {
+        forward_to = []
+        rule {
+          source_labels = ["__journal__systemd_unit", "__journal__transport"]
+          separator     = ";"
+          regex         = "(kubelet|containerd)[.]service;.*|.*;kernel"
+          action        = "keep"
+        }
+        rule {
+          source_labels = ["__journal__systemd_unit"]
+          regex         = "(.+)"
+          target_label  = "unit"
+        }
+        rule {
+          source_labels = ["__journal__transport"]
+          regex         = "(.+)"
+          target_label  = "transport"
+        }
+      }
+
+      loki.source.journal "worker" {
+        path          = "/var/log/journal"
+        labels        = { source = "journal", node = sys.env("K8S_NODE_NAME") }
+        relabel_rules = loki.relabel.worker_filters.rules
+        forward_to    = [loki.write.local.receiver]
+      }
+
+      loki.write "local" {
+        endpoint {
+          url                 = "http://loki:3100/loki/api/v1/push"
+          max_backoff_retries = 0
+        }
+        wal {
+          enabled         = true
+          max_segment_age = "1h"
+        }
+      }

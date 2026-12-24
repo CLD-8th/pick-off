@@ -1,0 +1,34 @@
+# servicemonitor.yaml
+# Pick-Off 애플리케이션 지표 수집 설정
+
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+
+metadata:
+  name: pickoff-app
+  labels:
+    app.kubernetes.io/name: pickoff-app
+
+spec:
+  # 동일 네임스페이스에서 라벨이 일치하는 Service 선택
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: pickoff-app
+
+  endpoints:
+    # 관리용 포트에서 Actuator 지표 수집
+    - port: management
+      path: /actuator/prometheus
+
+      # 15초마다 지표 수집
+      interval: 15s
+
+      # 지표 수집 제한 시간
+      scrapeTimeout: 10s
+
+      # 내부 모니터링 API 인증
+      authorization:
+        type: Bearer
+        credentials:
+          name: pickoff-app-secrets
+          key: INTERNAL_PROBE_TOKEN

@@ -1,0 +1,16 @@
+# configmap.yaml
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: pickoff-app-config
+  labels:
+    app.kubernetes.io/name: pickoff-app
+# 두 환경 공통이고 AWS 리소스와 무관한 앱 설정
+# (APP_VERSION은 CD가 이미지 태그와 함께 수정하므로 kustomization.yaml의 configMapGenerator에서 관리)
+data:
+  PUBLIC_ORIGIN: https://pickoff.<base_domain>
+  PUBLIC_EPOCH: prod-v1
+  AUTH_EPOCH: prod-v1
+  SOURCE_EPOCH: prod-v1
+  STATPAL_ACCOUNT_ALIAS: pickoff-prod

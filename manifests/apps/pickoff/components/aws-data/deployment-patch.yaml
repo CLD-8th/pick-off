@@ -1,0 +1,24 @@
+# deployment-patch.yaml
+
+# base Deployment의 envFrom 목록 뒤에 항목을 추가 (JSON Patch)
+# 전략적 병합 패치는 envFrom 목록을 통째로 교체하므로 base의 항목이 사라짐
+- op: add
+  path: /metadata/annotations
+  value:
+    # envFrom으로 참조하는 ConfigMap · Secret이 바뀌면 Reloader가 롤링 재배포
+    reloader.stakater.com/auto: "true"
+- op: add
+  path: /spec/template/spec/containers/0/envFrom/-
+  value:
+    configMapRef:
+      name: pickoff-app-aws-data
+- op: add
+  path: /spec/template/spec/containers/0/envFrom/-
+  value:
+    secretRef:
+      name: pickoff-app-db
+- op: add
+  path: /spec/template/spec/containers/0/envFrom/-
+  value:
+    secretRef:
+      name: pickoff-app-secrets

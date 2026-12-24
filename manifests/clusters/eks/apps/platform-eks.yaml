@@ -1,0 +1,34 @@
+# platform-eks.yaml
+
+# 클러스터 설정 - platform/eks/resources (ClusterSecretStore · StorageClass)
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: platform-eks
+  namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: platform
+  annotations:
+    # ClusterSecretStore는 ESO CRD(1) 필요 · StorageClass는 Prometheus PVC(3)보다 먼저
+    argocd.argoproj.io/sync-wave: "2"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: git@github.com:<github_org>/project3-team02-pickoff-manifests.git
+    targetRevision: main
+    path: platform/eks/resources
+  destination:
+    server: https://kubernetes.default.svc
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    # ESO CRD · Webhook이 막 설치된 직후 첫 동기화가 실패할 수 있어 재시도
+    retry:
+      limit: 5
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 3m

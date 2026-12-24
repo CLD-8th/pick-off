@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: seaweedfs-client
+spec:
+  template:
+    spec:
+      containers:
+        - name: thanos
+          envFrom:
+            - secretRef:
+                name: seaweedfs-thanos
+      volumes:
+        - name: objstore
+          projected:
+            sources:
+              - configMap:
+                  name: thanos-objstore
+              - configMap:
+                  name: seaweedfs-ca
+                  items:
+                    - key: ca.crt
+                      path: ca.crt

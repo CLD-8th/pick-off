@@ -1,0 +1,25 @@
+# kustomization.yaml
+
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - serviceaccount.yaml
+  - configmap.yaml
+  - deployment.yaml
+  - service.yaml
+  - pdb.yaml
+# 앱 저장소 CD 워크플로가 newTag만 수정 (name은 deployment.yaml의 image 주소와 같아야 매치됨)
+images:
+  - name: <aws_account>.dkr.ecr.ap-northeast-2.amazonaws.com/team02/pickoff
+    newTag: bd0cf54
+# 앱 저장소 CD 워크플로가 이미지 태그와 함께 수정
+# 값이 바뀌면 이름 뒤 해시가 바뀌어 Deployment가 새 ConfigMap을 참조하도록 자동 갱신됨
+configMapGenerator:
+  - name: pickoff-app-version
+    literals:
+      - APP_VERSION=bd0cf54
+labels:
+  - includeSelectors: false
+    pairs:
+      app.kubernetes.io/part-of: pickoff
+      app.kubernetes.io/managed-by: kustomize

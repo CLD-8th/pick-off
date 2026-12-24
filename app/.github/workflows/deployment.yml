@@ -1,0 +1,202 @@
+name: deployment
+
+on:
+  push:
+    branches: [main]
+    paths: ['src/main/**']
+  workflow_dispatch:
+
+concurrency:
+  group: deployment
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  AWS_REGION: ap-northeast-2
+  ECR_REPOSITORY: ${{ vars.ECR_REPOSITORY }}
+  MANIFEST_REPO: ${{ vars.MANIFEST_REPO }}
+  KUSTOMIZE_PATH: apps/pickoff/base
+
+jobs:
+  deploy:
+    if: ${{ vars.DEPLOY_ENABLED == 'true' }}
+    runs-on: [self-hosted, linux, team02]
+    timeout-minutes: 30
+
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      # Dockerfile과 앱 소스 코드를 가져옴
+      - name: Checkout App repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # GitHub OIDC로 AWS 배포 역할의 임시 자격 증명을 받음
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      # 1. Build
+      # 새 태그면 빌드하고, 이미 ECR에 있는 태그면 해당 이미지를 내려받아 다시 검사
+      - name: Build Pick-Off image
+        id: image
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+        run: |
+          tag="${GITHUB_SHA::7}"
+          image="${REGISTRY}/${ECR_REPOSITORY}:${tag}"
+
+          if result=$(aws ecr describe-images \
+            --repository-name "$ECR_REPOSITORY" \
+            --image-ids "imageTag=$tag" 2>&1); then
+            echo "ECR에 있는 이미지를 검사합니다: $image"
+            docker pull "$image"
+            needs_push=false
+          elif [[ "$result" == *"(ImageNotFoundException)"* ]]; then
+            echo "새 이미지를 빌드합니다: $image"
+            docker build -t "$image" .
+            needs_push=true
+          else
+            echo "$result" >&2
+            exit 1
+          fi
+
+          echo "image=$image" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "needs_push=$needs_push" >> "$GITHUB_OUTPUT"
+
+      # 2. Trivy
+      # 수정 버전이 있는 HIGH 또는 CRITICAL 취약점이 발견되면 이후 배포 중단
+      - name: Before Trivy Scan
+        if: ${{ vars.TRIVY_ENABLED == 'true' }}
+        run: echo "Trivy Check Start"
+
+      - name: Scan Pick-Off image with Trivy
+        if: ${{ vars.TRIVY_ENABLED == 'true' }} # Before After 확인을 위해 사용
+        env:
+          TMPDIR: /var/tmp
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ${{ steps.image.outputs.image }}
+          scanners: vuln
+          severity: 'HIGH,CRITICAL'
+          ignore-unfixed: 'true'
+          exit-code: '1'
+
+      - name: After Trivy Scan
+        if: ${{ success() && vars.TRIVY_ENABLED == 'true' }}
+        run: echo "Trivy Check Complete"
+
+      # 3. Push
+      # 신규 이미지만 ECR에 업로드 (Trivy 활성화 시 검사 통과 후 진행)
+      - name: Push Pick-Off image to ECR
+        if: ${{ success() && steps.image.outputs.needs_push == 'true' }}
+        env:
+          IMAGE: ${{ steps.image.outputs.image }}
+        run: docker push "$IMAGE" # ECR 업로드
+
+      # 쓰기 권한이 있는 SSH Deploy Key로 manifests 레포의 main을 가져옴
+      - name: Checkout manifests repository
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ env.MANIFEST_REPO }}
+          ref: main
+          ssh-key: ${{ secrets.MANIFESTS_DEPLOY_KEY }}
+          path: manifest-repo
+
+      # 공통 base의 이미지 태그를 수정하고 두 환경의 최종 매니페스트를 검증
+      - name: Update Pick-Off image tag and app version
+        working-directory: manifest-repo/${{ env.KUSTOMIZE_PATH }}
+        env:
+          IMAGE_TAG: ${{ steps.image.outputs.tag }}
+          IMAGE_NAME: ${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}
+        run: |
+
+          # images 목록에서 ECR 이미지 주소와 일치하는 항목이 정확히 하나인지 확인
+          yq -e '[.images[] | select(.name == strenv(IMAGE_NAME))] | length == 1' kustomization.yaml
+
+          # 수정할 APP_VERSION이 정확히 하나인지 확인
+          yq -e '[.configMapGenerator[] |
+            select(.name == "pickoff-app-version") |
+            .literals[] |
+            select(test("^APP_VERSION="))] | length == 1' kustomization.yaml
+
+          #변경 전 값 확인
+          before_tag=$(yq -r '.images[] | select(.name == strenv(IMAGE_NAME)) | .newTag' kustomization.yaml)
+          before_version=$(yq -r '.configMapGenerator[] |
+            select(.name == "pickoff-app-version") |
+            .literals[] |
+            select(test("^APP_VERSION=")) |
+            sub("^APP_VERSION="; "")' kustomization.yaml)
+
+          # 이미지 NewTag 변경
+          yq -i '(.images[] | select(.name == strenv(IMAGE_NAME))).newTag = strenv(IMAGE_TAG)' kustomization.yaml
+
+          # 앱 버전 변경
+          yq -i '(.configMapGenerator[] |
+            select(.name == "pickoff-app-version") |
+            .literals[] |
+            select(test("^APP_VERSION="))) = ("APP_VERSION=" + strenv(IMAGE_TAG))' kustomization.yaml
+
+          #변경 후 값 확인
+          after_tag=$(yq -r '.images[] | select(.name == strenv(IMAGE_NAME)) | .newTag' kustomization.yaml)
+          after_version=$(yq -r '.configMapGenerator[] |
+            select(.name == "pickoff-app-version") |
+            .literals[] |
+            select(test("^APP_VERSION=")) |
+            sub("^APP_VERSION="; "")' kustomization.yaml)
+
+          echo "Pick-Off 이미지 태그: ${before_tag} → ${after_tag}"
+          echo "Pick-Off 이미지 버전: ${before_version} → ${after_version}"
+
+          # 이미지 태그와 앱 버전이 의도한 값으로 변경됐는지 검증
+          if [[ "$after_tag" != "$IMAGE_TAG" || "$after_version" != "$IMAGE_TAG" ]]; then
+            echo "이미지 태그 또는 APP_VERSION 변경 실패"
+            exit 1
+          fi
+
+          # 온프레미스 및 EKS 매니페스트 렌더링 검증
+          kubectl kustomize ../overlays/onprem > /dev/null
+          kubectl kustomize ../overlays/eks > /dev/null
+
+      # 공통 base의 변경을 manifests 레포 main에 반영
+      - name: Commit and push manifest change
+        working-directory: manifest-repo
+        env:
+          IMAGE_TAG: ${{ steps.image.outputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # 앱 소스가 같은 후속 커밋은 허용하고, 이전 소스로 태그를 덮어쓰는 배포는 차단한다.
+          main_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
+          if [[ "$GITHUB_SHA" != "$main_sha" ]]; then
+            run_app_tree=$(git -C "$GITHUB_WORKSPACE" rev-parse "$GITHUB_SHA:src/main")
+            main_app_tree=$(gh api "repos/$GITHUB_REPOSITORY/contents/src?ref=$main_sha" \
+              --jq '.[] | select(.path == "src/main") | .sha')
+            if [[ "$run_app_tree" != "$main_app_tree" ]]; then
+              echo "main의 앱 소스가 변경되어 실행 SHA($GITHUB_SHA)의 매니페스트 반영을 중단합니다." >&2
+              exit 1
+            fi
+          fi
+
+          git add -- "$KUSTOMIZE_PATH/kustomization.yaml"
+
+          if git diff --cached --quiet; then
+            echo "공통 base에 이미 ${IMAGE_TAG} 태그와 앱 버전이 반영되어 있습니다."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "deploy: update Pick-Off image to ${IMAGE_TAG}"
+          git push origin HEAD:main

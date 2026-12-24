@@ -1,0 +1,78 @@
+# Loki 단일 프로세스에서 수집, 조회, 14일 보관 정리를 함께 수행한다.
+deploymentMode: Monolithic
+serviceAccount:
+  name: loki
+loki:
+  auth_enabled: false
+  commonConfig:
+    replication_factor: 1
+  schemaConfig:
+    configs:
+      # 최초 수집 때 들어올 기존 Pod 로그에도 같은 스키마를 적용한다.
+      - from: "2026-12-01"
+        store: tsdb
+        object_store: s3
+        schema: v13
+        index:
+          prefix: index_
+          period: 24h
+  storage:
+    use_thanos_objstore: true
+    object_store:
+      type: s3
+      storage_prefix: logs
+  ingester:
+    wal:
+      enabled: true
+      dir: /var/loki/wal
+      replay_memory_ceiling: 256MB
+  querier:
+    max_concurrent: 2
+  limits_config:
+    retention_period: 336h
+  compactor:
+    working_directory: /var/loki/compactor
+    retention_enabled: true
+    delete_request_store: s3
+
+singleBinary:
+  replicas: 1
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  persistence:
+    enabled: true
+    size: 10Gi
+    enableStatefulSetAutoDeletePVC: true
+    whenScaled: Retain
+    whenDeleted: Retain
+
+read:
+  replicas: 0
+write:
+  replicas: 0
+backend:
+  replicas: 0
+gateway:
+  enabled: false
+chunksCache:
+  enabled: false
+resultsCache:
+  enabled: false
+memcached:
+  enabled: false
+ruler:
+  enabled: false
+sidecar:
+  rules:
+    enabled: false
+rbac:
+  namespaced: true
+lokiCanary:
+  enabled: false
+test:
+  enabled: false

@@ -1,0 +1,10 @@
+**
+!gradlew
+!settings.gradle
+!build.gradle
+!gradle.lockfile
+!gradle/wrapper/gradle-wrapper.jar
+!gradle/wrapper/gradle-wrapper.properties
+!src/main/**
+**/.env
+**/.env.*
